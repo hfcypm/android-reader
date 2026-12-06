@@ -64,13 +64,31 @@ jobs:
           retention-days: 7
 
       - name: Run JVM unit tests and Robolectric smoke tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee unit-tests.log || {
+            grep -E "FAILURE:|What went wrong|^e: |^> Task .*FAILED|FAILED|AssertionError|Exception" unit-tests.log | head -n 12 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Run Android Lint
-        run: ./gradlew :app:lintDebug --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee lint.log || {
+            grep -E "FAILURE:|What went wrong|^e: |Error:|^> Task .*FAILED" lint.log | head -n 12 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Assemble debug APK and instrumentation test APK
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace 2>&1 | tee assemble.log || {
+            grep -E "FAILURE:|What went wrong|^e: |^> Task .*FAILED|Exception" assemble.log | head -n 12 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -88,5 +106,6 @@ jobs:
           path: |
             **/build/reports/tests/**
             **/build/reports/lint-results-*.*
+            *.log
           if-no-files-found: ignore
           retention-days: 14
