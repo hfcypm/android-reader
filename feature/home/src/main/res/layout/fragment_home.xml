@@ -106,7 +106,7 @@
                 android:textSize="12sp"
                 tools:text="陈春成" />
 
-            <LinearProgressIndicator
+            <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/continueProgressBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
