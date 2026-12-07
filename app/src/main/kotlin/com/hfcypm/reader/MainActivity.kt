@@ -12,7 +12,7 @@ import com.hfcypm.reader.core.domain.repository.SettingsRepository
 import com.hfcypm.reader.core.model.MainTab
 import com.hfcypm.reader.core.model.ThemeMode
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.navigation.NavigationRailView
+import com.google.android.material.navigationrail.NavigationRailView
 import com.hfcypm.reader.feature.home.HomeFragment
 import com.hfcypm.reader.feature.mine.MineFragment
 import dagger.hilt.android.AndroidEntryPoint

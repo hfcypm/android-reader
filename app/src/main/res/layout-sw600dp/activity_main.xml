@@ -6,7 +6,7 @@
     android:background="@color/reader_paper"
     android:orientation="horizontal">
 
-    <com.google.android.material.navigation.NavigationRailView
+    <com.google.android.material.navigationrail.NavigationRailView
         android:id="@+id/navigationRail"
         android:layout_width="88dp"
         android:layout_height="match_parent"
