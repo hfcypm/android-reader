@@ -75,6 +75,7 @@ dependencies {
 
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.robolectric)
     testImplementation(libs.junit4)
     testImplementation(libs.truth)
     kspTest(libs.hilt.compiler)
