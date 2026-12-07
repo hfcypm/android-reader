@@ -106,6 +106,7 @@ jobs:
           set -o pipefail
           ./gradlew :app:lintDebug --no-build-cache --no-configuration-cache --stacktrace 2>&1 | tee lint.log || {
             grep -E "FAILURE:|What went wrong|^e: |Error:|^> Task .*FAILED" lint.log | head -n 3 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -A 14 "What went wrong" lint.log | head -n 8 | while IFS= read -r line; do echo "::error::$line"; done
             python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
