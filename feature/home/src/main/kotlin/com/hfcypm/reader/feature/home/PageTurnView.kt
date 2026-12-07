@@ -364,6 +364,7 @@ class PageTurnView @JvmOverloads constructor(
         cancelAnimation()
         dragDirection = direction
         dragging = true
+        dragProgress = from
         val completing = to > from
         if (cornerEndX != null && cornerEndY != null) {
             animationCorner = true
