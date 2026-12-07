@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic colors used by the liquid-glass bottom navigation. -->
+    <attr name="readerGlassBar" format="color" />
+    <attr name="readerGlassBarBorder" format="color" />
+    <attr name="readerGlassPill" format="color" />
+    <attr name="readerGlassAccent" format="color" />
+    <attr name="readerGlassInactive" format="color" />
+
+    <declare-styleable name="LiquidGlassTabBar">
+        <attr name="lgtbCornerRadius" format="dimension" />
+        <attr name="lgtbInnerPadding" format="dimension" />
+        <attr name="lgtbCompactScale" format="float" />
+        <attr name="lgtbRefractionScale" format="float" />
+        <attr name="lgtbGlassTint" format="color" />
+        <attr name="lgtbGlassBorderColor" format="color" />
+        <attr name="lgtbDropletTint" format="color" />
+        <attr name="lgtbActiveColor" format="color" />
+        <attr name="lgtbInactiveColor" format="color" />
+        <attr name="lgtbAutoCollapseOnScroll" format="boolean" />
+    </declare-styleable>
+</resources>

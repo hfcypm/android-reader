@@ -65,10 +65,23 @@ data class ReaderSettings(
     val readerPageMode: ReaderPageMode = ReaderPageMode.SIMULATION,
 )
 
-enum class MainTab(val route: String) {
-    HOME("home"),
-    BOOKSHELF("bookshelf"),
-    MINE("mine"),
+/**
+ * Config-driven root navigation tabs. The stable [route] doubles as the Fragment tag so each
+ * tab keeps its view-state and ViewModel while the shell switches with show/hide transactions.
+ */
+enum class MainTab(
+    val index: Int,
+    val pageKey: String,
+    val route: String,
+) {
+    HOME(0, "home", "home"),
+    BOOKSHELF(1, "bookshelf", "bookshelf"),
+    MINE(2, "mine", "mine"),
+    ;
+
+    companion object {
+        val TABS_CONFIG: List<MainTab> = entries
+    }
 }
 
 /** User-visible progress emitted while a document is copied, parsed and indexed. */

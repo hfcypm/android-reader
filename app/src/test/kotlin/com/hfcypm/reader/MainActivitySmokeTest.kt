@@ -1,9 +1,13 @@
 package com.hfcypm.reader
 
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.test.core.app.ActivityScenario
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.hfcypm.reader.core.designsystem.view.LiquidGlassBackdropHost
+import com.hfcypm.reader.core.designsystem.view.SpringBottomNavBar
 import com.hfcypm.reader.core.model.MainTab
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,26 +19,38 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = ReaderApplication::class)
 class MainActivitySmokeTest {
     @Test
-    fun `shell renders home and switches to mine`() {
+    fun `liquid glass shell switches every root tab without losing tab state`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertNotNull(activity.findViewById<FrameLayout>(R.id.fragmentContainer))
+                assertNotNull(activity.findViewById<LiquidGlassBackdropHost>(R.id.layoutAppRoot))
                 val home = activity.supportFragmentManager.findFragmentByTag(MainTab.HOME.route)
                 assertNotNull(home)
                 assertTrue(home!!.isVisible)
 
-                activity.findViewById<BottomNavigationView>(R.id.bottomNav)
-                    .selectedItemId = R.id.tab_mine
-                val bookshelfTag = MainTab.BOOKSHELF.route
-                activity.findViewById<BottomNavigationView>(R.id.bottomNav)
-                    .selectedItemId = R.id.tab_bookshelf
-                assertNotNull(activity.supportFragmentManager.findFragmentByTag(bookshelfTag))
-                assertTrue(activity.supportFragmentManager.findFragmentByTag(bookshelfTag)!!.isVisible)
+                val bottomNav = activity.findViewById<SpringBottomNavBar>(R.id.bottomNav)
+                val tabsRow = bottomNav.getChildAt(0) as LinearLayout
+                assertEquals(MainTab.TABS_CONFIG.size, tabsRow.childCount)
+                assertEquals(MainTab.HOME, bottomNav.selectedKey)
 
-                activity.findViewById<BottomNavigationView>(R.id.bottomNav)
-                    .selectedItemId = R.id.tab_mine
-                assertNotNull(activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route))
-                assertTrue(activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route)!!.isVisible)
+                bottomNav.selectTab(MainTab.MINE, animate = false, dispatch = true)
+                val mine = activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route)
+                assertNotNull(mine)
+                assertTrue(mine!!.isVisible)
+                assertFalse(home.isVisible)
+                assertEquals(MainTab.MINE, bottomNav.selectedKey)
+
+                bottomNav.selectTab(MainTab.BOOKSHELF, animate = false, dispatch = true)
+                val bookshelf = activity.supportFragmentManager.findFragmentByTag(MainTab.BOOKSHELF.route)
+                assertNotNull(bookshelf)
+                assertTrue(bookshelf!!.isVisible)
+                assertFalse(mine.isVisible)
+                assertEquals(MainTab.BOOKSHELF, bottomNav.selectedKey)
+
+                bottomNav.selectTab(MainTab.HOME, animate = false, dispatch = true)
+                assertTrue(home.isVisible)
+                assertFalse(bookshelf.isVisible)
+                assertEquals(MainTab.HOME, bottomNav.selectedKey)
             }
         }
     }
