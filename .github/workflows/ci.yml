@@ -88,7 +88,8 @@ jobs:
                   name = f'{case.get("classname", "")}.{case.get("name", "")}'
                   message = failure.get("message") or ""
                   trace = failure.text or ""
-                  detail = " | ".join(f"{message}\n{trace}".splitlines()[:12])
+                  lines = f"{message}\n{trace}".splitlines()
+                  detail = " | ".join(lines[:4] + (["..."] if len(lines) > 14 else []) + lines[-10:])
                   print(f"::error::{path}: {name}: {detail}")
                   count += 1
                   if count == 10:
