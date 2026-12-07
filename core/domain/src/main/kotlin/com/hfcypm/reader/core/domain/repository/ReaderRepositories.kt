@@ -27,6 +27,9 @@ interface LibraryRepository {
 
     suspend fun addToBookshelf(bookId: String)
     suspend fun removeFromBookshelf(bookId: String)
+
+    /** Removes an imported book that the user explicitly chose not to keep. */
+    suspend fun discardImport(bookId: String)
     suspend fun loadChapters(bookId: String): AppResult<List<BookChapter>>
     suspend fun updateReadingProgress(bookId: String, progress: Int, chapterIndex: Int)
 }

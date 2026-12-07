@@ -41,6 +41,11 @@ class FakeLibraryRepository(initial: List<Book> = emptyList()) : LibraryReposito
         books.value = books.value.map { if (it.id == bookId) it.copy(isInBookshelf = false) else it }
     }
 
+    override suspend fun discardImport(bookId: String) {
+        books.value = books.value.filterNot { it.id == bookId && !it.isInBookshelf }
+        chapters.remove(bookId)
+    }
+
     override suspend fun loadChapters(bookId: String): AppResult<List<BookChapter>> =
         chapters[bookId]?.let { AppResult.Success(it) }
             ?: AppResult.Failure(AppError("NOT_FOUND", "No chapters for $bookId"))

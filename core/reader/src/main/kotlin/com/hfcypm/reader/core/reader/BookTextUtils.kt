@@ -48,7 +48,9 @@ internal object BookTextUtils {
             val bodyStart = match.range.last + 1
             val bodyEnd = headings.getOrNull(index + 1)?.range?.first ?: text.length
             val body = text.substring(bodyStart, bodyEnd).trim()
-            if (body.length >= 8) {
+            // A heading is enough to form a chapter; poems and very short chapters
+            // must not disappear just because their body is under a fixed length.
+            if (body.isNotEmpty()) {
                 chapters += BookChapter(
                     index = chapters.size,
                     title = match.value.trim().take(60),

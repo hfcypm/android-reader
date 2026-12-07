@@ -34,6 +34,9 @@ interface BookDao {
     @Query("UPDATE books SET isInBookshelf = :inBookshelf WHERE id = :bookId")
     suspend fun setInBookshelf(bookId: String, inBookshelf: Boolean)
 
+    @Query("DELETE FROM books WHERE id = :bookId AND isInBookshelf = 0")
+    suspend fun deleteUnshelvedBook(bookId: String)
+
     @Query(
         "UPDATE books SET progress = :progress, lastReadChapter = :chapterIndex " +
             "WHERE id = :bookId",

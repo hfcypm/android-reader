@@ -45,6 +45,13 @@ class RemoveBookFromBookshelfUseCase @Inject constructor(private val repository:
     suspend operator fun invoke(bookId: String) = repository.removeFromBookshelf(bookId)
 }
 
+class DiscardImportedBookUseCase @Inject constructor(private val repository: LibraryRepository) {
+    suspend operator fun invoke(bookId: String) {
+        require(bookId.isNotBlank()) { "Book id must not be blank" }
+        repository.discardImport(bookId)
+    }
+}
+
 class LoadBookChaptersUseCase @Inject constructor(private val repository: LibraryRepository) {
     suspend operator fun invoke(bookId: String): AppResult<List<BookChapter>> =
         repository.loadChapters(bookId)

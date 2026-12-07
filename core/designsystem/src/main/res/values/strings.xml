@@ -51,6 +51,8 @@
     <string name="import_background">后台继续</string>
     <string name="import_later">稍后再读</string>
     <string name="import_add_to_shelf">加入书架</string>
+    <string name="import_add_and_read">加入书架并阅读</string>
+    <string name="import_skip">暂不加入</string>
     <string name="import_added_open">已加入，查看详情</string>
     <string name="import_retry">重新选择</string>
     <string name="import_done">完成</string>

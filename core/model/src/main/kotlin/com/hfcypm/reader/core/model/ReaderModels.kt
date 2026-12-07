@@ -94,6 +94,9 @@ object BookFormats {
         "application/rtf",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "application/octet-stream",
+        // Some document providers expose unfamiliar extensions as binary. The
+        // parser still validates the extension before reading anything.
+        "*/*",
     )
 
     fun extensionOf(fileName: String): String = fileName.substringAfterLast('.', "").lowercase()

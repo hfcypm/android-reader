@@ -2,6 +2,7 @@ package com.hfcypm.reader.feature.home
 
 import com.hfcypm.reader.core.common.result.AppResult
 import com.hfcypm.reader.core.domain.usecase.AddBookToBookshelfUseCase
+import com.hfcypm.reader.core.domain.usecase.DiscardImportedBookUseCase
 import com.hfcypm.reader.core.domain.usecase.ImportBookUseCase
 import com.hfcypm.reader.core.domain.usecase.ObserveLibraryUseCase
 import com.hfcypm.reader.core.domain.usecase.ToggleFavoriteUseCase
@@ -86,10 +87,33 @@ class HomeViewModelTest {
         assertEquals(ImportStatus.IDLE, viewModel.uiState.value.import.status)
     }
 
+    @Test
+    fun `discarding a pending import removes it from local library`() = runTest(dispatcher) {
+        val repository = FakeLibraryRepository()
+        val imported = testBook("local-2").copy(
+            category = Book.LOCAL_CATEGORY,
+            localPath = "/tmp/book.txt",
+            isInBookshelf = false,
+        )
+        repository.importResult = AppResult.Success(imported)
+        repository.books.value = listOf(imported)
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.importBook("content://book.txt", "book.txt")
+        advanceUntilIdle()
+        viewModel.discardImportedBook()
+        advanceUntilIdle()
+
+        assertTrue(repository.books.value.isEmpty())
+        assertEquals(ImportStatus.IDLE, viewModel.uiState.value.import.status)
+    }
+
     private fun createViewModel(repository: FakeLibraryRepository) = HomeViewModel(
         observeLibrary = ObserveLibraryUseCase(repository),
         toggleFavoriteUseCase = ToggleFavoriteUseCase(repository),
         importBookUseCase = ImportBookUseCase(repository),
         addBookToBookshelfUseCase = AddBookToBookshelfUseCase(repository),
+        discardImportedBookUseCase = DiscardImportedBookUseCase(repository),
     )
 }

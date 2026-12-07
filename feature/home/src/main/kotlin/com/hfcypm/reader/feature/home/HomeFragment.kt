@@ -218,15 +218,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 ).let { "${book.format} · $it" }
                 dialogViews.secondary.isVisible = true
                 setSingleDialogAction(dialogViews, false)
-                dialogViews.secondary.setText(DesignR.string.import_later)
-                dialogViews.primary.setText(DesignR.string.import_add_to_shelf)
+                dialogViews.secondary.setText(DesignR.string.import_skip)
+                dialogViews.primary.setText(DesignR.string.import_add_and_read)
                 dialogViews.secondary.setOnClickListener {
-                    viewModel.addImportedBookToShelf()
-                    android.widget.Toast.makeText(
-                        requireContext(),
-                        DesignR.string.book_added,
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
+                    viewModel.discardImportedBook()
                 }
                 dialogViews.primary.setOnClickListener {
                     viewModel.addImportedBookToShelf { added ->

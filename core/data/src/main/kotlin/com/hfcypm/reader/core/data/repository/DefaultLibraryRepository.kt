@@ -54,6 +54,16 @@ class DefaultLibraryRepository @Inject constructor(
         bookDao.setInBookshelf(bookId, false)
     }
 
+    override suspend fun discardImport(bookId: String) {
+        val book = bookDao.getBook(bookId) ?: return
+        if (book.isInBookshelf) return
+        bookDao.deleteUnshelvedBook(bookId)
+        contentStore.delete(bookId)
+        book.localPath.takeIf { it.isNotBlank() }?.let { path ->
+            File(path).parentFile?.deleteRecursively()
+        }
+    }
+
     override suspend fun updateReadingProgress(bookId: String, progress: Int, chapterIndex: Int) {
         bookDao.updateReadingProgress(bookId, progress, chapterIndex)
     }
@@ -195,9 +205,10 @@ class DefaultLibraryRepository @Inject constructor(
                             lastPercent = percent
                             onProgress(percent)
                         }
-                    } else {
-                        onProgress(((copied / 65_536).toInt() % 95).coerceIn(1, 95))
-                    }
+} else {
+                    // Unknown length: report a monotonic, deliberately coarse estimate.
+                    onProgress((copied / 65_536).toInt().coerceIn(1, 95))
+                }
                 }
             }
         }

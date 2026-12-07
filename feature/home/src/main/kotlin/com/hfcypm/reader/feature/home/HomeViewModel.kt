@@ -48,6 +48,7 @@ class HomeViewModel @Inject constructor(
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     private val importBookUseCase: ImportBookUseCase,
     private val addBookToBookshelfUseCase: AddBookToBookshelfUseCase,
+    private val discardImportedBookUseCase: DiscardImportedBookUseCase,
 ) : ViewModel() {
     private val selectedCategory = MutableStateFlow("全部")
     private val importState = MutableStateFlow(HomeImportState())
@@ -88,7 +89,9 @@ class HomeViewModel @Inject constructor(
 
     fun importBook(source: String, fileName: String) {
         if (importState.value.isImporting) return
+        val previousImport = importState.value.importedBook
         viewModelScope.launch {
+            if (previousImport != null) discardImportedBookUseCase(previousImport.id)
             importState.value = HomeImportState(
                 status = ImportStatus.IMPORTING,
                 dialogVisible = true,
@@ -151,6 +154,20 @@ class HomeViewModel @Inject constructor(
             selectedCategory.value = "全部"
             importState.value = HomeImportState()
             onAdded(book)
+        }
+    }
+
+    fun discardImportedBook() {
+        val book = importState.value.importedBook
+        if (book == null) {
+            importState.value = HomeImportState()
+            return
+        }
+        viewModelScope.launch {
+            discardImportedBookUseCase(book.id)
+            importState.update { current ->
+                if (current.importedBook?.id == book.id) HomeImportState() else current
+            }
         }
     }
 }
