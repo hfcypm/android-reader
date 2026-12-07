@@ -6,6 +6,5 @@
     android:background="@drawable/bg_category_chip"
     android:gravity="center"
     android:paddingHorizontal="18dp"
-    android:state_list_animator="@null"
     android:textColor="@color/category_text"
     android:textSize="13sp" />
