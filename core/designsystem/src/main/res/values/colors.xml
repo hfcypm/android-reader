@@ -1,23 +1,23 @@
 <resources>
-    <color name="reader_paper">#F6F4EC</color>
+    <color name="reader_paper">#F7F5EF</color>
     <color name="reader_surface">#FFFEF9</color>
-    <color name="reader_ink">#26332C</color>
+    <color name="reader_ink">#2D332E</color>
     <color name="reader_muted">#798178</color>
     <color name="reader_green">#3F5D49</color>
     <color name="reader_green_dark">#2D4635</color>
     <color name="reader_sage">#DCE5D6</color>
-    <color name="reader_line">#E4E6DD</color>
+    <color name="reader_line">#E8E6DE</color>
     <color name="reader_gold">#C29A58</color>
     <color name="white">#FFFFFFFF</color>
     <color name="reader_hero_start">#183C2D</color>
     <color name="reader_hero_end">#486B52</color>
     <color name="reader_hero_glow">#33FFFFFF</color>
-    <color name="reader_page_paper">#F5F0E4</color>
-    <color name="reader_page_green">#DFE9D8</color>
-    <color name="reader_page_night">#151916</color>
-    <color name="reader_page_text_paper">#302D25</color>
-    <color name="reader_page_text_green">#29352A</color>
-    <color name="reader_page_text_night">#C8CEC5</color>
+    <color name="reader_page_paper">#F7F4ED</color>
+    <color name="reader_page_green">#E6ECDF</color>
+    <color name="reader_page_night">#121411</color>
+    <color name="reader_page_text_paper">#39362F</color>
+    <color name="reader_page_text_green">#343B32</color>
+    <color name="reader_page_text_night">#C7CDC3</color>
     <color name="reader_overlay">#99000000</color>
     <color name="reader_soft_green">#EAF0E5</color>
     <color name="reader_soft_gold">#F4EBD9</color>
@@ -30,4 +30,6 @@
     <color name="reader_glass_pill">#59DCE5D6</color>
     <color name="reader_glass_accent">#3F5D49</color>
     <color name="reader_glass_inactive">#798178</color>
+    <color name="reader_control_fill">#0A000000</color>
+    <color name="reader_progress_track">#14000000</color>
 </resources>

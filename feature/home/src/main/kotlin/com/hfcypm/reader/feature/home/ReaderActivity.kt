@@ -5,12 +5,14 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.ImageView
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -23,6 +25,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.slider.Slider
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.BookChapter
 import com.hfcypm.reader.core.model.ReaderPageMode
@@ -53,6 +56,9 @@ class ReaderActivity : AppCompatActivity() {
     private var hasUserNavigated = false
     private var pendingStartPosition: StartPosition? = null
     private var latestScrollFraction = 0f
+    private var seekingProgress = false
+    private val chromeHandler = Handler(Looper.getMainLooper())
+    private val hideChrome = Runnable { if (controlsVisible) setControlsVisible(false) }
 
     private enum class StartPosition { FIRST, LAST, PRESERVE, RESTORE, LATEST }
 
@@ -136,23 +142,37 @@ class ReaderActivity : AppCompatActivity() {
                 }
             }
         }
-        views.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (fromUser) views.progressText.text = getString(DesignR.string.reader_progress, progress)
+        views.seekBar.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) {
+                views.progressText.text = getString(
+                    DesignR.string.reader_progress,
+                    value.roundToInt(),
+                )
+            }
+        }
+        views.seekBar.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {
+                seekingProgress = true
+                cancelScheduledChromeHide()
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+            override fun onStopTrackingTouch(slider: Slider) {
+                seekingProgress = false
                 val state = viewModel.uiState.value
                 if (state.chapters.isEmpty()) return
-                val progress = seekBar?.progress ?: return
-                val target = ((progress / 100f) * state.chapters.size).toInt()
+                val target = ((slider.value / 100f) * state.chapters.size).toInt()
                     .coerceIn(0, state.chapters.lastIndex)
                 pendingStartPosition = StartPosition.FIRST
                 viewModel.selectChapter(target)
+                scheduleChromeHide()
             }
         })
+        views.fontSizeSlider.addOnChangeListener { _, value, _ ->
+            val target = value.roundToInt()
+            val current = viewModel.uiState.value.fontSize
+            if (target != current) viewModel.changeFontSize(target - current)
+        }
+        scheduleChromeHide()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -162,6 +182,7 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        cancelScheduledChromeHide()
         viewModel.saveProgress()
         super.onStop()
     }
@@ -181,6 +202,9 @@ class ReaderActivity : AppCompatActivity() {
         if (state.fontSize != renderedFontSize) {
             views.body.textSize = state.fontSize.toFloat()
             views.fontSize.text = getString(DesignR.string.reader_font_size, state.fontSize)
+            if (views.fontSizeSlider.value.roundToInt() != state.fontSize) {
+                views.fontSizeSlider.value = state.fontSize.toFloat()
+            }
             renderedFontSize = state.fontSize
             if (state.pageMode != ReaderPageMode.SCROLL) pendingStartPosition = StartPosition.PRESERVE
         }
@@ -261,7 +285,7 @@ class ReaderActivity : AppCompatActivity() {
         val progress = book?.progress ?: state.overallProgress
         views.bottomProgress.progress = progress
         views.progressText.text = getString(DesignR.string.reader_progress, progress)
-        if (!views.seekBar.isPressed) views.seekBar.progress = progress
+        if (!seekingProgress) views.seekBar.value = progress.toFloat().coerceIn(0f, 100f)
         views.loading.isVisible = state.isLoading || state.error != null
         views.loadingIndicator.isVisible = state.isLoading
         views.loadingText.text = when {
@@ -359,11 +383,23 @@ class ReaderActivity : AppCompatActivity() {
             ReaderPageTheme.GREEN -> getColor(DesignR.color.reader_page_text_green)
             ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_page_text_night)
         }
-        val muted = if (state.pageTheme == ReaderPageTheme.NIGHT) Color.rgb(163, 173, 162)
-        else Color.rgb(121, 128, 120)
+        val muted = if (state.pageTheme == ReaderPageTheme.NIGHT) Color.rgb(151, 160, 150)
+        else Color.rgb(133, 138, 131)
+        val accent = state.pageTheme.accentFor(text)
+        val selectedFill = ColorUtils.setAlphaComponent(accent, if (state.pageTheme == ReaderPageTheme.NIGHT) 42 else 24)
+        val idleFill = if (state.pageTheme == ReaderPageTheme.NIGHT) {
+            Color.argb(12, 255, 255, 255)
+        } else {
+            Color.argb(8, 0, 0, 0)
+        }
         views.pageModeButtons.forEach { (buttonMode, button) ->
-            button.setTextColor(if (buttonMode == mode) state.pageTheme.accentFor(text) else muted)
-            button.alpha = if (buttonMode == mode) 1f else 0.72f
+            val selected = buttonMode == mode
+            button.setTextColor(if (selected) accent else muted)
+            button.alpha = if (selected) 1f else 0.78f
+            ViewCompat.setBackgroundTintList(
+                button,
+                ColorStateList.valueOf(if (selected) selectedFill else idleFill),
+            )
         }
     }
 
@@ -400,29 +436,45 @@ class ReaderActivity : AppCompatActivity() {
             ReaderPageTheme.GREEN -> getColor(DesignR.color.reader_page_text_green)
             ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_page_text_night)
         }
-        val muted = if (theme == ReaderPageTheme.NIGHT) Color.rgb(163, 173, 162) else Color.rgb(121, 128, 120)
+        val muted = if (theme == ReaderPageTheme.NIGHT) Color.rgb(151, 160, 150)
+        else Color.rgb(133, 138, 131)
         val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else getColor(DesignR.color.reader_green)
+        val chrome = when (theme) {
+            ReaderPageTheme.PAPER -> Color.argb(242, 250, 248, 243)
+            ReaderPageTheme.GREEN -> Color.argb(242, 239, 243, 234)
+            ReaderPageTheme.NIGHT -> Color.argb(235, 27, 30, 27)
+        }
+        val chromeTint = ColorStateList.valueOf(chrome)
         views.root.setBackgroundColor(background)
-        views.topBar.setBackgroundColor(background)
-        views.bottomPanel.setBackgroundColor(background)
+        ViewCompat.setBackgroundTintList(views.topBar, chromeTint)
+        ViewCompat.setBackgroundTintList(views.bottomPanel, chromeTint)
         views.back.imageTintList = ColorStateList.valueOf(text)
         views.bookTitle.setTextColor(text)
         views.chapterTitle.setTextColor(text)
         views.body.setTextColor(text)
         views.currentChapter.setTextColor(muted)
         views.chapterMeta.setTextColor(muted)
-        views.chapterKicker.setTextColor(accent)
-        views.progressText.setTextColor(accent)
+        views.chapterKicker.setTextColor(muted)
+        views.progressText.setTextColor(muted)
         views.chapterIndex.setTextColor(muted)
         views.endMark.setTextColor(muted)
         views.previous.setTextColor(accent)
         ViewCompat.setBackgroundTintList(views.next, ColorStateList.valueOf(accent))
+        views.next.setTextColor(if (theme == ReaderPageTheme.NIGHT) Color.rgb(28, 30, 26) else Color.WHITE)
         views.bottomProgress.setIndicatorColor(accent)
+        views.bottomProgress.alpha = 0.45f
+        val sliderAccent = ColorStateList.valueOf(accent)
+        val sliderHalo = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 32))
+        listOf(views.seekBar, views.fontSizeSlider).forEach { slider ->
+            slider.trackActiveTintList = sliderAccent
+            slider.thumbTintList = sliderAccent
+            slider.haloTintList = sliderHalo
+        }
         views.actionGroups.forEach { group ->
             for (index in 0 until group.childCount) {
                 when (val child = group.getChildAt(index)) {
-                    is TextView -> child.setTextColor(text)
-                    is ImageView -> child.imageTintList = ColorStateList.valueOf(text)
+                    is TextView -> child.setTextColor(muted)
+                    is ImageView -> child.imageTintList = ColorStateList.valueOf(muted)
                 }
             }
         }
@@ -433,16 +485,38 @@ class ReaderActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = theme != ReaderPageTheme.NIGHT
     }
 
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        if (controlsVisible) scheduleChromeHide()
+    }
+
     private fun toggleControls() {
-        controlsVisible = !controlsVisible
-        if (!controlsVisible) {
+        setControlsVisible(!controlsVisible)
+    }
+
+    private fun setControlsVisible(visible: Boolean) {
+        controlsVisible = visible
+        if (!visible) {
             views.fontPanel.isVisible = false
             views.themePanel.isVisible = false
             views.pageModePanel.isVisible = false
+            cancelScheduledChromeHide()
+        } else {
+            scheduleChromeHide()
         }
-        animateChrome(views.topBar, controlsVisible, -views.topBar.height.toFloat())
-        animateChrome(views.bottomPanel, controlsVisible, views.bottomPanel.height.toFloat())
-        animateChrome(views.bottomProgress, controlsVisible, views.bottomProgress.height.toFloat())
+        animateChrome(views.topBar, visible, -views.topBar.height.toFloat())
+        animateChrome(views.bottomPanel, visible, views.bottomPanel.height.toFloat())
+        animateChrome(views.bottomProgress, visible, views.bottomProgress.height.toFloat())
+    }
+
+    private fun scheduleChromeHide() {
+        if (!controlsVisible) return
+        chromeHandler.removeCallbacks(hideChrome)
+        chromeHandler.postDelayed(hideChrome, CHROME_AUTO_HIDE_MS)
+    }
+
+    private fun cancelScheduledChromeHide() {
+        chromeHandler.removeCallbacks(hideChrome)
     }
 
     private fun animateChrome(view: android.view.View, show: Boolean, hiddenTranslation: Float) {
@@ -451,9 +525,11 @@ class ReaderActivity : AppCompatActivity() {
             view.isVisible = true
             view.alpha = 0f
             view.translationY = hiddenTranslation
-            view.animate().alpha(1f).translationY(0f).setDuration(220).start()
+            view.animate().alpha(1f).translationY(0f).setDuration(240)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
         } else {
-            view.animate().alpha(0f).translationY(hiddenTranslation).setDuration(180)
+            view.animate().alpha(0f).translationY(hiddenTranslation).setDuration(200)
+                .setInterpolator(android.view.animation.AccelerateInterpolator())
                 .withEndAction { view.isVisible = false }.start()
         }
     }
@@ -483,6 +559,7 @@ class ReaderActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_BOOK_ID = "reader_book_id"
         const val EXTRA_CHAPTER_INDEX = "reader_chapter_index"
+        private const val CHROME_AUTO_HIDE_MS = 4200L
 
         fun createIntent(context: Context, bookId: String, chapterIndex: Int = -1) =
             Intent(context, ReaderActivity::class.java)
@@ -509,7 +586,7 @@ class ReaderActivity : AppCompatActivity() {
         val endMark: TextView = root.findViewById(R.id.readerEndMark)
         val previous: TextView = root.findViewById(R.id.readerPrevious)
         val next: TextView = root.findViewById(R.id.readerNext)
-        val seekBar: SeekBar = root.findViewById(R.id.readerSeekBar)
+        val seekBar: Slider = root.findViewById(R.id.readerSeekBar)
         val progressText: TextView = root.findViewById(R.id.readerProgressText)
         val catalogButton: android.view.View = root.findViewById(R.id.readerCatalogButton)
         val fontButton: android.view.View = root.findViewById(R.id.readerFontButton)
@@ -533,6 +610,7 @@ class ReaderActivity : AppCompatActivity() {
         val loadingIndicator: android.view.View = root.findViewById(R.id.readerLoadingIndicator)
         val loadingText: TextView = root.findViewById(R.id.readerLoadingText)
 
+        val fontSizeSlider: Slider = root.findViewById(R.id.readerFontSizeSlider)
         val pageModeButtons: Map<ReaderPageMode, TextView> = mapOf(
             ReaderPageMode.SIMULATION to modeSimulation,
             ReaderPageMode.COVER to modeCover,

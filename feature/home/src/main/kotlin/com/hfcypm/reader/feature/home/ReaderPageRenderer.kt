@@ -32,49 +32,42 @@ class ReaderPageStyle(
     private val density = resources.displayMetrics.density
     val densityValue: Float = density
     private val scaledDensity = resources.displayMetrics.scaledDensity
-    val horizontalPadding = 28 * density
-    val topPadding = 96 * density
-    val bottomPadding = 168 * density
+    val horizontalPadding = 32 * density
+    val topPadding = 88 * density
+    val bottomPadding = 128 * density
     val bodyWidth = (width - horizontalPadding * 2).roundToInt().coerceAtLeast(1)
     val bodyHeight = (height - topPadding - bottomPadding).roundToInt().coerceAtLeast((140 * density).toInt())
-    val titleTextSize = 27 * scaledDensity
+    val titleTextSize = 26 * scaledDensity
     val metaTextSize = 11 * scaledDensity
     val bodyTextSize = fontSizeSp * scaledDensity
     val footerTextSize = 10 * scaledDensity
 
     val backgroundColor: Int = when (pageTheme) {
-        ReaderPageTheme.PAPER -> Color.rgb(245, 240, 228)
-        ReaderPageTheme.GREEN -> Color.rgb(223, 233, 216)
-        ReaderPageTheme.NIGHT -> Color.rgb(21, 25, 22)
+        ReaderPageTheme.PAPER -> Color.rgb(247, 244, 237)
+        ReaderPageTheme.GREEN -> Color.rgb(230, 236, 223)
+        ReaderPageTheme.NIGHT -> Color.rgb(18, 20, 17)
     }
     val textColor: Int = when (pageTheme) {
-        ReaderPageTheme.PAPER -> Color.rgb(48, 45, 37)
-        ReaderPageTheme.GREEN -> Color.rgb(41, 53, 42)
-        ReaderPageTheme.NIGHT -> Color.rgb(200, 206, 197)
+        ReaderPageTheme.PAPER -> Color.rgb(57, 54, 47)
+        ReaderPageTheme.GREEN -> Color.rgb(52, 59, 50)
+        ReaderPageTheme.NIGHT -> Color.rgb(199, 205, 195)
     }
     val mutedColor: Int = when (pageTheme) {
-        ReaderPageTheme.NIGHT -> Color.rgb(163, 173, 162)
-        else -> Color.rgb(121, 128, 120)
+        ReaderPageTheme.NIGHT -> Color.rgb(151, 160, 150)
+        else -> Color.rgb(133, 138, 131)
     }
-    val accentColor: Int = when (pageTheme) {
-        ReaderPageTheme.NIGHT -> Color.rgb(194, 154, 88)
-        else -> Color.rgb(63, 93, 73)
-    }
-    val lineColor: Int = when (pageTheme) {
-        ReaderPageTheme.NIGHT -> Color.rgb(70, 79, 70)
-        else -> Color.rgb(218, 213, 199)
-    }
-
     fun bodyPaint() = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = textColor
         textSize = bodyTextSize
         typeface = Typeface.SERIF
+        letterSpacing = BODY_LETTER_SPACING
     }
 
     fun titlePaint() = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = textColor
         textSize = titleTextSize
-        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        typeface = Typeface.SERIF
+        letterSpacing = 0.01f
     }
 
     fun metaPaint() = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -92,15 +85,18 @@ class ReaderPageStyle(
             "阅", titlePaint(), bodyWidth.toFloat(), TextUtils.TruncateAt.END,
         ).toString()
         val titleLayout = staticLayout(title, titlePaint(), bodyWidth, 1.12f)
-        return titleLayout.height + 12 * density + metaTextSize + 22 * density + 3 * density + 24 * density
+        return titleLayout.height + 10 * density + metaTextSize + 26 * density
     }
 
     companion object {
+        const val BODY_LINE_SPACING = 1.7f
+        const val BODY_LETTER_SPACING = 0.015f
+
         fun staticLayout(
             text: String,
             paint: TextPaint,
             width: Int,
-            lineSpacing: Float = 1.65f,
+            lineSpacing: Float = BODY_LINE_SPACING,
         ): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setIncludePad(true)
@@ -177,21 +173,10 @@ object ReaderPageRenderer {
             canvas.translate(left, bodyTop)
             titleLayout.draw(canvas)
             canvas.restore()
-            bodyTop += titleLayout.height + 12 * style.densityValue
+            bodyTop += titleLayout.height + 10 * style.densityValue
             val meta = String.format(Locale.CHINA, "第 %d 页 / 共 %d 页", page.pageInChapter + 1, page.pageCount)
             canvas.drawText(meta, left, bodyTop + style.metaTextSize, metaPaint)
-            bodyTop += style.metaTextSize + 22 * style.densityValue
-            val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.accentColor }
-            canvas.drawRoundRect(
-                left,
-                bodyTop,
-                left + 34 * style.densityValue,
-                bodyTop + 3 * style.densityValue,
-                2 * style.densityValue,
-                2 * style.densityValue,
-                dividerPaint,
-            )
-            bodyTop += 3 * style.densityValue + 24 * style.densityValue
+            bodyTop += style.metaTextSize + 26 * style.densityValue
         }
 
         val bodyLayout = ReaderPageStyle.staticLayout(page.body, bodyPaint, style.bodyWidth)
@@ -200,9 +185,7 @@ object ReaderPageRenderer {
         bodyLayout.draw(canvas)
         canvas.restore()
 
-        val footerY = style.height - 64 * style.densityValue
-        val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.lineColor }
-        canvas.drawLine(left, footerY - 18 * style.densityValue, style.width - left, footerY - 18 * style.densityValue, linePaint)
+        val footerY = style.height - 48 * style.densityValue
         val footerTitle = TextUtils.ellipsize(
             page.chapterTitle,
             footerPaint,

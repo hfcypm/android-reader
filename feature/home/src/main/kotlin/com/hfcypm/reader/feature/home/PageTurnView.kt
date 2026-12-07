@@ -387,11 +387,11 @@ class PageTurnView @JvmOverloads constructor(
         }
         animator = ValueAnimator.ofFloat(from, to).apply {
             duration = if (adaptiveDuration > 0L) {
-                adaptiveDuration.coerceIn(if (completing) 150L else 130L, if (completing) 440L else 300L)
+                adaptiveDuration.coerceIn(if (completing) 190L else 155L, if (completing) 460L else 330L)
             } else if (completing) {
-                (410 * travel).toLong().coerceIn(190L, 430L)
+                (420 * travel).toLong().coerceIn(210L, 460L)
             } else {
-                (280 * travel).toLong().coerceIn(150L, 300L)
+                (300 * travel).toLong().coerceIn(170L, 330L)
             }
             interpolator = if (completing) {
                 PathInterpolator(0.18f, 0f, 0.12f, 1f)

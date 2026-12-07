@@ -22,18 +22,17 @@
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
-            android:paddingHorizontal="28dp"
-            android:paddingTop="104dp"
-            android:paddingBottom="150dp">
+            android:paddingHorizontal="32dp"
+            android:paddingTop="96dp"
+            android:paddingBottom="140dp">
 
             <TextView
                 android:id="@+id/readerChapterKicker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.14"
-                android:textColor="@color/reader_green"
+                android:letterSpacing="0.04"
+                android:textColor="@color/reader_muted"
                 android:textSize="11sp"
-                android:textStyle="bold"
                 tools:text="CHAPTER 01" />
 
             <TextView
@@ -44,8 +43,7 @@
                 android:fontFamily="serif"
                 android:lineSpacingExtra="4dp"
                 android:textColor="@color/reader_page_text_paper"
-                android:textSize="27sp"
-                android:textStyle="bold"
+                android:textSize="26sp"
                 tools:text="第一章 少年" />
 
             <TextView
@@ -57,19 +55,14 @@
                 android:textSize="11sp"
                 tools:text="1 / 32 章 · 3,240 字" />
 
-            <View
-                android:layout_width="34dp"
-                android:layout_height="3dp"
-                android:layout_marginTop="22dp"
-                android:background="@color/reader_gold" />
-
             <TextView
                 android:id="@+id/readerBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="28dp"
                 android:fontFamily="serif"
-                android:lineSpacingMultiplier="1.65"
+                android:letterSpacing="0.015"
+                android:lineSpacingMultiplier="1.7"
                 android:textIsSelectable="true"
                 android:textColor="@color/reader_page_text_paper"
                 android:textSize="19sp"
@@ -102,8 +95,7 @@
                     android:gravity="center"
                     android:text="@string/reader_previous_chapter"
                     android:textColor="@color/reader_green"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/readerNext"
@@ -111,14 +103,13 @@
                     android:layout_height="48dp"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_continue_card"
+                    android:background="@drawable/bg_reader_primary_button"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
                     android:text="@string/reader_next_chapter"
                     android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <TextView
@@ -143,12 +134,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="@color/reader_page_paper"
-        android:elevation="4dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_reader_chrome"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
 
         <ImageButton
             android:id="@+id/readerBack"
@@ -173,7 +165,6 @@
                 android:maxLines="1"
                 android:textColor="@color/reader_page_text_paper"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 tools:text="夜晚的潜水艇" />
 
             <TextView
@@ -203,12 +194,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/reader_page_paper"
-        android:elevation="12dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_reader_chrome"
+        android:elevation="4dp"
         android:orientation="vertical"
-        android:paddingHorizontal="22dp"
+        android:paddingHorizontal="18dp"
         android:paddingTop="14dp"
-        android:paddingBottom="18dp">
+        android:paddingBottom="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -223,13 +216,23 @@
                 android:textColor="@color/reader_muted"
                 android:textSize="11sp" />
 
-            <SeekBar
+            <com.google.android.material.slider.Slider
                 android:id="@+id/readerSeekBar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
                 android:layout_weight="1"
-                android:max="100" />
+                android:contentDescription="@string/book_read_progress"
+                android:stepSize="1"
+                android:value="0"
+                android:valueFrom="0"
+                android:valueTo="100"
+                app:haloRadius="16dp"
+                app:labelBehavior="gone"
+                app:thumbRadius="6dp"
+                app:trackColorActive="@color/reader_green"
+                app:trackColorInactive="@color/reader_progress_track"
+                app:trackHeight="2dp" />
 
             <TextView
                 android:id="@+id/readerProgressText"
@@ -237,8 +240,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="end"
                 android:textColor="@color/reader_green"
-                android:textSize="12sp"
-                android:textStyle="bold"
+                android:textSize="11sp"
                 tools:text="28%" />
         </LinearLayout>
 
@@ -261,17 +263,33 @@
                 android:gravity="center"
                 android:text="@string/reader_font_smaller_label"
                 android:textColor="@color/reader_green"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="14sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/readerFontSizeSlider"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/reader_font"
+                android:stepSize="1"
+                android:value="18"
+                android:valueFrom="15"
+                android:valueTo="28"
+                app:haloRadius="16dp"
+                app:labelBehavior="gone"
+                app:thumbRadius="6dp"
+                app:trackColorActive="@color/reader_green"
+                app:trackColorInactive="@color/reader_progress_track"
+                app:trackHeight="2dp" />
 
             <TextView
                 android:id="@+id/readerFontSize"
-                android:layout_width="0dp"
+                android:layout_width="40dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:gravity="center"
-                android:textColor="@color/reader_page_text_paper"
-                android:textSize="14sp"
+                android:textColor="@color/reader_muted"
+                android:textSize="13sp"
                 tools:text="18" />
 
             <TextView
@@ -284,8 +302,7 @@
                 android:gravity="center"
                 android:text="@string/reader_font_larger_label"
                 android:textColor="@color/reader_green"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -306,8 +323,8 @@
 
                 <View
                     android:id="@+id/readerThemePaper"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/bg_theme_paper"
                     android:clickable="true"
                     android:focusable="true" />
@@ -318,7 +335,7 @@
                     android:layout_marginTop="5dp"
                     android:text="@string/reader_paper"
                     android:textColor="@color/reader_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -330,8 +347,8 @@
 
                 <View
                     android:id="@+id/readerThemeGreen"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/bg_theme_green"
                     android:clickable="true"
                     android:focusable="true" />
@@ -342,7 +359,7 @@
                     android:layout_marginTop="5dp"
                     android:text="@string/reader_green"
                     android:textColor="@color/reader_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -354,8 +371,8 @@
 
                 <View
                     android:id="@+id/readerThemeNight"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/bg_theme_night"
                     android:clickable="true"
                     android:focusable="true" />
@@ -366,7 +383,7 @@
                     android:layout_marginTop="5dp"
                     android:text="@string/reader_night"
                     android:textColor="@color/reader_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -414,7 +431,7 @@
             <LinearLayout
                 android:id="@+id/readerCatalogButton"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -433,13 +450,13 @@
                     android:layout_marginTop="3dp"
                     android:text="@string/reader_catalog"
                     android:textColor="@color/reader_page_text_paper"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/readerFontButton"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -458,13 +475,13 @@
                     android:layout_marginTop="3dp"
                     android:text="@string/reader_font"
                     android:textColor="@color/reader_page_text_paper"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/readerThemeButton"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -483,13 +500,13 @@
                     android:layout_marginTop="3dp"
                     android:text="@string/reader_theme"
                     android:textColor="@color/reader_page_text_paper"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/readerPageModeButton"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
@@ -508,7 +525,7 @@
                     android:layout_marginTop="3dp"
                     android:text="@string/reader_page_mode"
                     android:textColor="@color/reader_page_text_paper"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -518,6 +535,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:layout_gravity="bottom"
+        android:alpha="0.45"
         app:indicatorColor="@color/reader_green"
         app:trackColor="@android:color/transparent" />
 

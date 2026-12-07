@@ -171,7 +171,7 @@ internal class PageCurlRenderer(private val density: Float) {
                     destinationX = x
                     destinationY = y
                     val localShadow = exp(-signedDistance / shadowWidth) * curlPresence
-                    color = neutralShade(1f - 0.20f * localShadow, theme, warm = false)
+                    color = neutralShade(1f - 0.12f * localShadow, theme, warm = false)
                 } else if (flapPass && onTurningSide) {
                     val distance = -signedDistance
                     val foldX = x - signedDistance * normalX
@@ -218,7 +218,7 @@ internal class PageCurlRenderer(private val density: Float) {
         presence: Float,
     ) {
         val diagonal = hypot(width, height)
-        val reach = 56f * density
+        val reach = 48f * density
         canvas.save()
         canvas.translate(midX, midY)
         canvas.rotate(Math.toDegrees(atan2(normalY, normalX).toDouble()).toFloat())
@@ -227,11 +227,11 @@ internal class PageCurlRenderer(private val density: Float) {
             0f,
             reach,
             0f,
-            intArrayOf(0x44000000, 0x00000000),
+            intArrayOf(0x2A000000, 0x00000000),
             null,
             Shader.TileMode.CLAMP,
         )
-        shadowPaint.alpha = (255 * (0.45f + 0.55f * presence)).toInt().coerceIn(0, 255)
+        shadowPaint.alpha = (255 * (0.32f + 0.42f * presence)).toInt().coerceIn(0, 255)
         // The lifted sheet is on the negative local-X side of the crease. Its shadow falls on the
         // still-flat destination paper on the positive side.
         canvas.drawRect(0f, -diagonal, reach, diagonal, shadowPaint)
@@ -257,10 +257,10 @@ internal class PageCurlRenderer(private val density: Float) {
         foldPath.moveTo(endpoints[0], endpoints[1])
         foldPath.lineTo(endpoints[2], endpoints[3])
         edgePaint.strokeWidth = 0.9f * density
-        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x66000000 else 0x42000000
+        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x44000000 else 0x28000000
         canvas.drawPath(foldPath, edgePaint)
         edgePaint.strokeWidth = 0.55f * density
-        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x30FFFFFF else 0x68FFFFFF
+        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x24FFFFFF else 0x42FFFFFF
         canvas.drawPath(foldPath, edgePaint)
     }
 
@@ -328,7 +328,7 @@ internal class PageCurlRenderer(private val density: Float) {
     }
 
     private fun neutralShade(shade: Float, theme: ReaderPageTheme, warm: Boolean): Int {
-        val s = shade.coerceIn(0.35f, 1f)
+        val s = shade.coerceIn(0.45f, 1f)
         return when {
             warm && theme != ReaderPageTheme.NIGHT -> Color.rgb(
                 (255 * s).toInt(),
@@ -346,10 +346,10 @@ internal class PageCurlRenderer(private val density: Float) {
         val normalZ = cos(theta)
         val normalAlongFold = sin(theta)
         val diffuse = max(0f, normalZ * 0.88f + normalAlongFold * 0.34f)
-        val specular = (1f - abs(theta - 0.82f) / 0.34f).coerceIn(0f, 1f) * 0.055f
+        val specular = (1f - abs(theta - 0.82f) / 0.34f).coerceIn(0f, 1f) * 0.035f
         val backside = theta > PI.toFloat() / 2f
-        var shade = 0.62f + 0.38f * diffuse + specular
-        if (backside) shade *= if (theme == ReaderPageTheme.NIGHT) 0.80f else 0.88f
+        var shade = 0.70f + 0.30f * diffuse + specular
+        if (backside) shade *= if (theme == ReaderPageTheme.NIGHT) 0.86f else 0.93f
         return neutralShade(shade, theme, warm = backside && theme != ReaderPageTheme.NIGHT)
     }
 }

@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:layout_marginBottom="6dp"
     android:background="@drawable/bg_chapter_item"
     android:gravity="center_vertical"
     android:minHeight="64dp"
@@ -19,7 +19,6 @@
         android:gravity="center"
         android:textColor="@color/reader_green"
         android:textSize="12sp"
-        android:textStyle="bold"
         tools:text="01" />
 
     <LinearLayout
@@ -36,8 +35,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            android:textStyle="bold"
+            android:textSize="15sp"
             tools:text="第一章 少年" />
 
         <TextView
