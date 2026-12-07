@@ -69,6 +69,31 @@ jobs:
           set -o pipefail
           ./gradlew clean testDebugUnitTest --no-build-cache --no-configuration-cache --stacktrace 2>&1 | tee unit-tests.log || {
             grep -E "error:|^e: |^> Task .*FAILED|AssertionError" unit-tests.log | head -n 10 | while IFS= read -r line; do echo "::error::$line"; done
+            python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          count = 0
+          for path in sorted(glob.glob("**/build/test-results/testDebugUnitTest/*.xml", recursive=True)):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              for case in root.iter("testcase"):
+                  failure = case.find("failure")
+                  if failure is None:
+                      failure = case.find("error")
+                  if failure is None:
+                      continue
+                  name = f'{case.get("classname", "")}.{case.get("name", "")}'
+                  message = (failure.get("message") or failure.text or "Test failed").strip()
+                  detail = " | ".join(message.splitlines()[:8])
+                  print(f"::error::{path}: {name}: {detail}")
+                  count += 1
+                  if count == 10:
+                      raise SystemExit(0)
+          PY
+            tail -n 60 unit-tests.log
             exit 1
           }
 
