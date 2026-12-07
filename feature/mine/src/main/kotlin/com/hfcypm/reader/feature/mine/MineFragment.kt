@@ -1,5 +1,6 @@
 package com.hfcypm.reader.feature.mine
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -25,6 +26,9 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
         views.editProfile.setOnClickListener { showEditProfile() }
         views.themeSetting.setOnClickListener { showThemePicker() }
         views.goalSetting.setOnClickListener { showGoalPicker() }
+        views.relaxationSetting.setOnClickListener {
+            startActivity(Intent(requireContext(), RelaxationActivity::class.java))
+        }
         views.aboutSetting.setOnClickListener {
             Snackbar.make(views.root, DesignR.string.settings_soon, Snackbar.LENGTH_SHORT).show()
         }
@@ -114,6 +118,7 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
         val editProfile: ImageButton = root.findViewById(R.id.editProfile)
         val themeSetting: View = root.findViewById(R.id.themeSetting)
         val goalSetting: View = root.findViewById(R.id.goalSetting)
+        val relaxationSetting: View = root.findViewById(R.id.relaxationSetting)
         val aboutSetting: View = root.findViewById(R.id.aboutSetting)
         val profileName: TextView = root.findViewById(R.id.profileName)
         val profileMotto: TextView = root.findViewById(R.id.profileMotto)

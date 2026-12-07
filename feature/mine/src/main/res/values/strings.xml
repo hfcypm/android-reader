@@ -1,0 +1,13 @@
+<resources>
+    <string name="relaxation_title">阅读解压</string>
+    <string name="relaxation_summary">让文字停一停，给大脑放个假</string>
+    <string name="relaxation_subtitle">一些无需完成的小事，陪你慢慢放松。</string>
+    <string name="relaxation_card_pool_tag">互动水池</string>
+    <string name="relaxation_card_pool_title">慵懒浮池</string>
+    <string name="relaxation_card_pool_description">轻触水面，泛起一圈涟漪。看水獭、企鹅和朋友们，在池子里慢慢漂。</string>
+    <string name="relaxation_card_duration">3 分钟</string>
+    <string name="relaxation_card_pace">无目标</string>
+    <string name="relaxation_pool_hint">触摸水面，试试看</string>
+    <string name="relaxation_pool_content_description">慵懒浮池，触摸水面可以泛起涟漪</string>
+    <string name="relaxation_back">返回</string>
+</resources>

@@ -1,11 +1,15 @@
 package com.hfcypm.reader
 
+import android.content.Intent
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.test.core.app.ActivityScenario
 import com.hfcypm.reader.core.designsystem.view.LiquidGlassBackdropHost
 import com.hfcypm.reader.core.designsystem.view.SpringBottomNavBar
 import com.hfcypm.reader.core.model.MainTab
+import com.hfcypm.reader.feature.mine.RelaxationActivity
+import com.hfcypm.reader.feature.mine.R as MineR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -13,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,6 +56,23 @@ class MainActivitySmokeTest {
                 assertTrue(home.isVisible)
                 assertFalse(bookshelf.isVisible)
                 assertEquals(MainTab.HOME, bottomNav.selectedKey)
+            }
+        }
+    }
+
+    @Test
+    fun `relaxation entry opens the card list`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val bottomNav = activity.findViewById<SpringBottomNavBar>(R.id.bottomNav)
+                bottomNav.selectTab(MainTab.MINE, animate = false, dispatch = true)
+                val mine = activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route)
+                val entry = mine?.view?.findViewById<View>(MineR.id.relaxationSetting)
+                assertNotNull(entry)
+                entry!!.performClick()
+
+                val started: Intent? = Shadows.shadowOf(activity).nextStartedActivity
+                assertEquals(RelaxationActivity::class.java.name, started?.component?.className)
             }
         }
     }
