@@ -104,7 +104,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:lintDebug --no-build-cache --no-configuration-cache --info --stacktrace 2>&1 | tee lint.log || {
+          ./gradlew :app:lintDebug --no-build-cache --no-configuration-cache --stacktrace 2>&1 | tee lint.log || {
             grep -E "Could not (GET|HEAD)|Received status code|Read timed out|PKIX|handshake|Resource missing|Could not find" lint.log | tail -n 4 | while IFS= read -r line; do echo "::error::$line"; done
             grep -A 20 "What went wrong" lint.log | head -n 5 | while IFS= read -r line; do echo "::error::$line"; done
             python3 - <<'PY'
