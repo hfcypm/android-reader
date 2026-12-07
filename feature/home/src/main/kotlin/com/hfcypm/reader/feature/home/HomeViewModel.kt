@@ -24,7 +24,7 @@ data class HomeUiState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     observeLibrary: ObserveLibraryUseCase,
-    private val toggleFavorite: ToggleFavoriteUseCase,
+    private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
 ) : ViewModel() {
     private val selectedCategory = MutableStateFlow(HomeUiState().selectedCategory)
 
@@ -43,5 +43,5 @@ class HomeViewModel @Inject constructor(
         selectedCategory.value = category
     }
 
-    fun toggleFavorite(book: Book) = viewModelScope.launch { toggleFavorite(book) }
+    fun toggleFavorite(book: Book) = viewModelScope.launch { toggleFavoriteUseCase(book) }
 }
