@@ -8,6 +8,7 @@ import com.hfcypm.reader.core.model.Book
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,7 +28,7 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
     private val selectedCategory = MutableStateFlow(HomeUiState().selectedCategory)
 
-    val uiState = combine(observeLibrary(), selectedCategory) { books, category ->
+    val uiState: StateFlow<HomeUiState> = combine(observeLibrary(), selectedCategory) { books, category ->
         val visible = if (category == "全部") books else books.filter { it.category == category }
         HomeUiState(
             books = visible,

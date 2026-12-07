@@ -12,6 +12,7 @@ import com.hfcypm.reader.core.model.ReaderSettings
 import com.hfcypm.reader.core.model.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,7 +35,7 @@ class MineViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val updateDailyGoal: UpdateDailyGoalUseCase,
 ) : ViewModel() {
-    val uiState = combine(
+    val uiState: StateFlow<MineUiState> = combine(
         libraryRepository.observeBooks(),
         profileRepository.observeProfile(),
         settingsRepository.settings,
