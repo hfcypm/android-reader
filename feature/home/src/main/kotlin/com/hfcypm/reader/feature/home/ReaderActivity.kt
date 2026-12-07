@@ -440,8 +440,8 @@ class ReaderActivity : AppCompatActivity() {
         else Color.rgb(133, 138, 131)
         val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else getColor(DesignR.color.reader_green)
         val chrome = when (theme) {
-            ReaderPageTheme.PAPER -> Color.argb(242, 250, 248, 243)
-            ReaderPageTheme.GREEN -> Color.argb(242, 239, 243, 234)
+            ReaderPageTheme.PAPER -> Color.argb(242, 250, 249, 246)
+            ReaderPageTheme.GREEN -> Color.argb(242, 238, 233, 221)
             ReaderPageTheme.NIGHT -> Color.argb(235, 27, 30, 27)
         }
         val chromeTint = ColorStateList.valueOf(chrome)
@@ -465,10 +465,22 @@ class ReaderActivity : AppCompatActivity() {
         views.bottomProgress.alpha = 0.45f
         val sliderAccent = ColorStateList.valueOf(accent)
         val sliderHalo = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 32))
+        val sliderTrack = ColorStateList.valueOf(
+            if (theme == ReaderPageTheme.NIGHT) Color.argb(26, 255, 255, 255)
+            else Color.argb(16, 0, 0, 0),
+        )
         listOf(views.seekBar, views.fontSizeSlider).forEach { slider ->
             slider.trackActiveTintList = sliderAccent
+            slider.trackInactiveTintList = sliderTrack
             slider.thumbTintList = sliderAccent
             slider.haloTintList = sliderHalo
+        }
+        val controlFill = ColorStateList.valueOf(
+            if (theme == ReaderPageTheme.NIGHT) Color.argb(18, 255, 255, 255)
+            else Color.argb(10, 0, 0, 0),
+        )
+        listOf(views.previous, views.fontSmaller, views.fontLarger).forEach { control ->
+            ViewCompat.setBackgroundTintList(control, controlFill)
         }
         views.actionGroups.forEach { group ->
             for (index in 0 until group.childCount) {

@@ -43,13 +43,13 @@ class ReaderPageStyle(
     val footerTextSize = 10 * scaledDensity
 
     val backgroundColor: Int = when (pageTheme) {
-        ReaderPageTheme.PAPER -> Color.rgb(247, 244, 237)
-        ReaderPageTheme.GREEN -> Color.rgb(230, 236, 223)
+        ReaderPageTheme.PAPER -> Color.rgb(250, 249, 246)
+        ReaderPageTheme.GREEN -> Color.rgb(238, 233, 221)
         ReaderPageTheme.NIGHT -> Color.rgb(18, 20, 17)
     }
     val textColor: Int = when (pageTheme) {
         ReaderPageTheme.PAPER -> Color.rgb(57, 54, 47)
-        ReaderPageTheme.GREEN -> Color.rgb(52, 59, 50)
+        ReaderPageTheme.GREEN -> Color.rgb(59, 55, 47)
         ReaderPageTheme.NIGHT -> Color.rgb(199, 205, 195)
     }
     val mutedColor: Int = when (pageTheme) {

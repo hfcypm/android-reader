@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Shader
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import kotlin.math.PI
@@ -47,6 +48,8 @@ internal class PageCurlRenderer(private val density: Float) {
     private val meshPaint = Paint(
         Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG,
     )
+    private val backdropPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    private val backdropRect = RectF()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -65,6 +68,8 @@ internal class PageCurlRenderer(private val density: Float) {
         progress: Float,
         forward: Boolean,
         theme: ReaderPageTheme,
+        destinationBackdrop: Bitmap? = null,
+        backdropBlur: Float = 0f,
     ) {
         val width = canvas.width.toFloat()
         val height = canvas.height.toFloat()
@@ -79,6 +84,8 @@ internal class PageCurlRenderer(private val density: Float) {
             cornerX = cornerX,
             cornerY = height,
             theme = theme,
+            destinationBackdrop = destinationBackdrop,
+            backdropBlur = backdropBlur,
         )
     }
 
@@ -91,6 +98,8 @@ internal class PageCurlRenderer(private val density: Float) {
         cornerX: Float,
         cornerY: Float,
         theme: ReaderPageTheme,
+        destinationBackdrop: Bitmap? = null,
+        backdropBlur: Float = 0f,
     ) {
         val dx = cornerX - anchorX
         val dy = cornerY - anchorY
@@ -110,6 +119,11 @@ internal class PageCurlRenderer(private val density: Float) {
         val curlPresence = (foldLength / (width * 0.6f)).coerceIn(0f, 1f)
 
         canvas.drawBitmap(destination, 0f, 0f, null)
+        if (destinationBackdrop != null && backdropBlur > 0.001f) {
+            backdropPaint.alpha = (backdropBlur.coerceIn(0f, 1f) * 255).toInt()
+            backdropRect.set(0f, 0f, width, height)
+            canvas.drawBitmap(destinationBackdrop, null, backdropRect, backdropPaint)
+        }
         drawFoldShadow(canvas, width, height, midX, midY, normalX, normalY, curlPresence)
         drawSheetPass(
             canvas = canvas,
