@@ -16,6 +16,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
+        maven {
+            url = uri("https://maven.aliyun.com/nexus/content/groups/public/")
+        }
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
