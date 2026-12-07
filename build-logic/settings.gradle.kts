@@ -9,8 +9,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         maven {
-            isAllowInsecureProtocol = true
-            url = uri("http://maven.aliyun.com/nexus/content/groups/public/")
+            url = uri("https://maven.aliyun.com/nexus/content/groups/public/")
         }
         google()
         mavenCentral()
