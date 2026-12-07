@@ -32,7 +32,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
             tasks.withType(KotlinCompile::class.java).configureEach {
                 val variant = name.removePrefix("compile").removeSuffix("Kotlin")
-                if (variant.isEmpty() || variant.contains("Test")) return@configureEach
+                if (variant !in setOf("debug", "release")) return@configureEach
                 dependsOn("dataBindingGenBaseClasses$variant")
                 include("**/*.java")
                 source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/$variant/out")))
