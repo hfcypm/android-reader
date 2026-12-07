@@ -8,6 +8,8 @@ android {
 }
 
 dependencies {
+    api(projects.core.common)
+    implementation(libs.javax.inject)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.coroutines.android)
