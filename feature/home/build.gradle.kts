@@ -21,8 +21,9 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     if (name == "compileDebugKotlin") {
         dependsOn("dataBindingGenBaseClassesDebug")
         source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/debug/out")) { include("**/*.java") })
+        val compileTask = this
         doFirst {
-            val binding = source.files.firstOrNull { it.name == "FragmentHomeBinding.java" }
+            val binding = compileTask.source.files.firstOrNull { it.name == "FragmentHomeBinding.java" }
             println("BINDING_SOURCE=$binding")
             println("BINDING_CONTENT=" + binding?.readText()?.take(300))
         }
