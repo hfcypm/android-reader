@@ -86,8 +86,9 @@ jobs:
                   if failure is None:
                       continue
                   name = f'{case.get("classname", "")}.{case.get("name", "")}'
-                  message = (failure.get("message") or failure.text or "Test failed").strip()
-                  detail = " | ".join(message.splitlines()[:8])
+                  message = failure.get("message") or ""
+                  trace = failure.text or ""
+                  detail = " | ".join(f"{message}\n{trace}".splitlines()[:12])
                   print(f"::error::{path}: {name}: {detail}")
                   count += 1
                   if count == 10:
