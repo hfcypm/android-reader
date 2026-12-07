@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hfcypm.reader.core.common.result.AppResult
 import com.hfcypm.reader.core.domain.usecase.AddBookToBookshelfUseCase
+import com.hfcypm.reader.core.domain.usecase.DiscardImportedBookUseCase
 import com.hfcypm.reader.core.domain.usecase.ImportBookUseCase
 import com.hfcypm.reader.core.domain.usecase.ObserveLibraryUseCase
 import com.hfcypm.reader.core.domain.usecase.ToggleFavoriteUseCase
