@@ -12,11 +12,11 @@
     <color name="reader_hero_start">#183C2D</color>
     <color name="reader_hero_end">#486B52</color>
     <color name="reader_hero_glow">#33FFFFFF</color>
-    <color name="reader_page_paper">#F7F4ED</color>
-    <color name="reader_page_green">#E6ECDF</color>
+    <color name="reader_page_paper">#FAF9F6</color>
+    <color name="reader_page_green">#EEE9DD</color>
     <color name="reader_page_night">#121411</color>
     <color name="reader_page_text_paper">#39362F</color>
-    <color name="reader_page_text_green">#343B32</color>
+    <color name="reader_page_text_green">#3B372F</color>
     <color name="reader_page_text_night">#C7CDC3</color>
     <color name="reader_overlay">#99000000</color>
     <color name="reader_soft_green">#EAF0E5</color>

@@ -440,8 +440,8 @@ class ReaderActivity : AppCompatActivity() {
         else Color.rgb(133, 138, 131)
         val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else getColor(DesignR.color.reader_green)
         val chrome = when (theme) {
-            ReaderPageTheme.PAPER -> Color.argb(242, 250, 248, 243)
-            ReaderPageTheme.GREEN -> Color.argb(242, 239, 243, 234)
+            ReaderPageTheme.PAPER -> Color.argb(242, 250, 249, 246)
+            ReaderPageTheme.GREEN -> Color.argb(242, 238, 233, 221)
             ReaderPageTheme.NIGHT -> Color.argb(235, 27, 30, 27)
         }
         val chromeTint = ColorStateList.valueOf(chrome)

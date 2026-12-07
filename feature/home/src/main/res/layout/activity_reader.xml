@@ -200,12 +200,19 @@
         android:elevation="4dp"
         android:orientation="vertical"
         android:paddingHorizontal="18dp"
-        android:paddingTop="14dp"
+        android:paddingTop="10dp"
         android:paddingBottom="14dp">
+
+        <View
+            android:layout_width="32dp"
+            android:layout_height="3dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_sheet_handle" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
