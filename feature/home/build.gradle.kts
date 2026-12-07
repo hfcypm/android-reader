@@ -20,3 +20,7 @@ android {
 tasks.matching { it.name == "compileDebugKotlin" }.configureEach {
     dependsOn("dataBindingGenBaseClassesDebug")
 }
+
+kotlin.sourceSets.getByName("main").kotlin.srcDir(
+    layout.buildDirectory.dir("generated/data_binding_base_class_source_out/debug/out"),
+)
