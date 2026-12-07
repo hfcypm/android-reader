@@ -10,8 +10,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookDao {
-    @Query("SELECT * FROM books ORDER BY sortOrder ASC")
+    @Query("SELECT * FROM books WHERE isInBookshelf = 1 ORDER BY importedAt DESC, sortOrder ASC")
     fun observeBooks(): Flow<List<BookEntity>>
+
+    @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
+    fun observeBook(bookId: String): Flow<BookEntity?>
+
+    @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
+    suspend fun getBook(bookId: String): BookEntity?
 
     @Query("SELECT COUNT(*) FROM books")
     suspend fun count(): Int
@@ -19,8 +25,20 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(books: List<BookEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(book: BookEntity)
+
     @Query("UPDATE books SET isFavorite = :favorite WHERE id = :bookId")
     suspend fun setFavorite(bookId: String, favorite: Boolean)
+
+    @Query("UPDATE books SET isInBookshelf = :inBookshelf WHERE id = :bookId")
+    suspend fun setInBookshelf(bookId: String, inBookshelf: Boolean)
+
+    @Query(
+        "UPDATE books SET progress = :progress, lastReadChapter = :chapterIndex " +
+            "WHERE id = :bookId",
+    )
+    suspend fun updateReadingProgress(bookId: String, progress: Int, chapterIndex: Int)
 
     @Transaction
     suspend fun seedIfEmpty(catalog: List<BookEntity>) {

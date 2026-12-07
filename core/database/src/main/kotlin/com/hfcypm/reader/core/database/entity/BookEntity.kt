@@ -16,4 +16,11 @@ data class BookEntity(
     val totalMinutes: Int,
     val isFavorite: Boolean,
     val sortOrder: Int,
+    val format: String = "精选",
+    val localPath: String = "",
+    val isInBookshelf: Boolean = true,
+    val chapterCount: Int = 0,
+    val wordCount: Int = 0,
+    val importedAt: Long = 0L,
+    val lastReadChapter: Int = 0,
 )

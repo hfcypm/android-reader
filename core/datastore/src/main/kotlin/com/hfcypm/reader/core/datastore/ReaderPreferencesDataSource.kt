@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.hfcypm.reader.core.model.ReaderPageTheme
 import com.hfcypm.reader.core.model.ReaderProfile
 import com.hfcypm.reader.core.model.ReaderSettings
 import com.hfcypm.reader.core.model.ThemeMode
@@ -28,6 +29,10 @@ class ReaderPreferencesDataSource @Inject constructor(
         ReaderSettings(
             themeMode = prefs[KEY_THEME]?.let(ThemeMode::valueOf) ?: ThemeMode.SYSTEM,
             dailyGoalMinutes = prefs[KEY_GOAL] ?: 30,
+            readerFontSize = (prefs[KEY_READER_FONT_SIZE] ?: 18).coerceIn(15, 28),
+            readerPageTheme = prefs[KEY_READER_PAGE_THEME]
+                ?.let { runCatching { ReaderPageTheme.valueOf(it) }.getOrNull() }
+                ?: ReaderPageTheme.PAPER,
         )
     }
 
@@ -52,10 +57,20 @@ class ReaderPreferencesDataSource @Inject constructor(
         if (minutes in 10..180) store.edit { it[KEY_GOAL] = minutes }
     }
 
+    suspend fun setReaderFontSize(size: Int) {
+        store.edit { it[KEY_READER_FONT_SIZE] = size.coerceIn(15, 28) }
+    }
+
+    suspend fun setReaderPageTheme(theme: ReaderPageTheme) {
+        store.edit { it[KEY_READER_PAGE_THEME] = theme.name }
+    }
+
     private companion object {
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_NICKNAME = stringPreferencesKey("nickname")
         val KEY_MOTTOO = stringPreferencesKey("motto")
         val KEY_GOAL = intPreferencesKey("daily_goal")
+        val KEY_READER_FONT_SIZE = intPreferencesKey("reader_font_size")
+        val KEY_READER_PAGE_THEME = stringPreferencesKey("reader_page_theme")
     }
 }
