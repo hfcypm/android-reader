@@ -25,6 +25,7 @@ kotlinxSerializationJson = "1.8.0"
 ksp = "2.1.10-1.0.31"
 material = "1.12.0"
 okhttp = "4.12.0"
+pdfbox = "2.0.27.0"
 robolectric = "4.14.1"
 room = "2.7.2"
 timber = "5.0.1"
@@ -56,6 +57,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfbox" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
