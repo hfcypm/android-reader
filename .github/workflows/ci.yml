@@ -68,7 +68,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee unit-tests.log || {
-            grep -E "error:|^e: |^> Task .*FAILED|AssertionError|Caused by:" unit-tests.log | head -n 3 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "BINDING_|error:|^e: |^> Task .*FAILED|AssertionError|Caused by:" unit-tests.log | head -n 3 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
 
