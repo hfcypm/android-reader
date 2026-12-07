@@ -344,8 +344,7 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="4dp"
                 android:paddingBottom="12dp"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:orientation="horizontal" />
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
             <TextView
                 android:id="@+id/emptyBooks"
