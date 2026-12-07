@@ -76,7 +76,7 @@ object BookFormats {
     val supportedExtensions = setOf(
         "txt", "text", "log", "md", "markdown",
         "epub", "pdf", "mobi", "prc", "azw", "azw3",
-        "fb2", "html", "htm", "xhtml", "docx", "rtf",
+        "fb2", "html", "htm", "xhtml", "docx", "odt", "rtf",
     )
 
     val pickerMimeTypes = arrayOf(
@@ -93,6 +93,7 @@ object BookFormats {
         "application/x-fictionbook+xml",
         "application/rtf",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.oasis.opendocument.text",
         "application/octet-stream",
         // Some document providers expose unfamiliar extensions as binary. The
         // parser still validates the extension before reading anything.
@@ -113,6 +114,7 @@ object BookFormats {
         "fb2" -> "FB2"
         "html", "htm", "xhtml" -> "HTML"
         "docx" -> "DOCX"
+        "odt" -> "ODT"
         "rtf" -> "RTF"
         else -> extension.uppercase(Locale.US).ifBlank { "未知格式" }
     }

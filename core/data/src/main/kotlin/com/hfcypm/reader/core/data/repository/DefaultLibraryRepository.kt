@@ -93,7 +93,12 @@ class DefaultLibraryRepository @Inject constructor(
                 onProgress(BookImportProgress(5 + percent * 35 / 100, "正在复制文件到书架 · $percent%"))
             }
             onProgress(BookImportProgress(42, "正在解析 ${BookFormats.displayName(extension)}"))
-            val parsed = bookParser.parse(target, displayName) { percent, message ->
+            val parserName = if (BookFormats.extensionOf(displayName).isBlank()) {
+                "${displayName.ifBlank { "book" }}.$extension"
+            } else {
+                displayName
+            }
+            val parsed = bookParser.parse(target, parserName) { percent, message ->
                 onProgress(BookImportProgress(42 + percent * 43 / 100, message))
             }
             onProgress(BookImportProgress(90, "正在建立本地阅读索引"))
@@ -233,6 +238,7 @@ class DefaultLibraryRepository @Inject constructor(
         "application/x-fictionbook+xml" -> "fb2"
         "application/rtf", "text/rtf" -> "rtf"
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> "docx"
+        "application/vnd.oasis.opendocument.text" -> "odt"
         else -> ""
     }
 

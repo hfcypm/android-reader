@@ -87,7 +87,7 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 - EPUB（OPF 元数据、Spine 顺序与章节标题）
 - PDF（按页提取文本，扫描件会给出明确提示）
 - MOBI/PRC/AZW/AZW3（无 DRM 的 PalmDOC 内容；HUFF/CDIC 压缩会提示转换）
-- FB2、HTML/XHTML、Markdown、DOCX、RTF
+- FB2、HTML/XHTML、Markdown、DOCX、ODT、RTF
 
 原始文件复制到应用私有目录，规范化章节以 JSON 索引保存；Room 只保存书架元数据。阅读器支持目录跳转、阅读进度、章节前后切换、字号调节、纸张/护眼/夜间背景和沉浸式控制栏。内置示例书目提供导读正文，导入书籍则展示完整解析内容。
 

@@ -16,4 +16,5 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
 }

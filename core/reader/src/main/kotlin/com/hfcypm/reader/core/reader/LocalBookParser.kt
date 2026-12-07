@@ -40,6 +40,7 @@ class LocalBookParser @Inject constructor(
             "fb2" -> parseFb2(file, fallbackTitle, onProgress)
             "html", "htm", "xhtml" -> parseHtml(file, fallbackTitle, onProgress)
             "docx" -> parseDocx(file, fallbackTitle, onProgress)
+            "odt" -> parseOdt(file, fallbackTitle, onProgress)
             "rtf" -> parseRtf(file, fallbackTitle, onProgress)
             else -> throw BookParseException("暂不支持 .$extension 格式，请选择 TXT、EPUB、PDF 等常见电子书")
         }
@@ -334,6 +335,29 @@ class LocalBookParser @Inject constructor(
         )
     }
 
+    private fun parseOdt(
+        file: File,
+        fallbackTitle: String,
+        onProgress: (Int, String) -> Unit,
+    ): ParsedBook = ZipFile(file).use { zip ->
+        onProgress(20, "正在读取 OpenDocument 文档")
+        val content = zip.readEntry("content.xml")
+            ?: throw BookParseException("ODT 内容缺失，文件可能已损坏")
+        val text = parseOdtContent(content)
+        val properties = zip.readEntry("meta.xml")?.let(::parseCoreProperties).orEmpty()
+        onProgress(80, "正在整理 ODT 章节")
+        val chapters = requireChapters(BookTextUtils.chapterize(text, fallbackTitle), "ODT 文档中没有可读取的正文")
+        ParsedBook(
+            title = properties["title"]?.takeIf { it.isNotBlank() } ?: fallbackTitle,
+            author = properties["creator"]?.takeIf { it.isNotBlank() } ?: "佚名",
+            summary = properties["description"]?.takeIf { it.isNotBlank() }
+                ?.let { BookTextUtils.summaryOf(it, 1_000) }
+                ?: BookTextUtils.summaryOf(chapters.first().content),
+            format = BookFormats.displayName("odt"),
+            chapters = chapters,
+        )
+    }
+
     private fun parseRtf(
         file: File,
         fallbackTitle: String,
@@ -464,6 +488,42 @@ class LocalBookParser @Inject constructor(
             .replace(Regex("[*_~`]"), "")
             .trimEnd()
     }.trim()
+
+    private fun parseOdtContent(bytes: ByteArray): String {
+        val parser = newXmlParser(bytes)
+        val paragraphs = mutableListOf<String>()
+        val current = StringBuilder()
+        var inParagraph = false
+        while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+            when (parser.eventType) {
+                XmlPullParser.START_TAG -> when (parser.name.substringAfter(':')) {
+                    "p", "h" -> {
+                        current.clear()
+                        inParagraph = true
+                    }
+                    "tab" -> if (inParagraph) current.append('\t')
+                    "line-break" -> if (inParagraph) current.append('\n')
+                    "s" -> if (inParagraph) {
+                        val count = (0 until parser.attributeCount)
+                            .firstOrNull { parser.getAttributeName(it).substringAfter(':') == "c" }
+                            ?.let { parser.getAttributeValue(it).toIntOrNull() }
+                            ?.coerceIn(1, 20) ?: 1
+                        repeat(count) { current.append(' ') }
+                    }
+                }
+                XmlPullParser.TEXT -> if (inParagraph) current.append(parser.text)
+                XmlPullParser.END_TAG -> when (parser.name.substringAfter(':')) {
+                    "p", "h" -> {
+                        paragraphs += current.toString().trim()
+                        current.clear()
+                        inParagraph = false
+                    }
+                }
+            }
+            parser.next()
+        }
+        return paragraphs.filter { it.isNotBlank() }.joinToString("\n\n")
+    }
 
     private fun parseWordDocument(bytes: ByteArray): String {
         val parser = newXmlParser(bytes)
