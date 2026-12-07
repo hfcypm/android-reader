@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatDelegate
 class MainActivity : AppCompatActivity() {
     private lateinit var views: MainViews
     private var selectedTab: MainTab = MainTab.HOME
+    private var isSyncingNavigation = false
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
@@ -92,6 +93,8 @@ class MainActivity : AppCompatActivity() {
 
     /** show/hide preserves each tab's view state and ViewModel across switches. */
     private fun showTab(tab: MainTab) {
+        // Setting selectedItemId invokes the selection listener; ignore that programmatic callback.
+        if (isSyncingNavigation) return
         selectedTab = tab
         val target = supportFragmentManager.findFragmentByTag(tab.route)
             ?: when (tab) {
@@ -108,8 +111,13 @@ class MainActivity : AppCompatActivity() {
             setReorderingAllowed(true)
             commitNowAllowingStateLoss()
         }
-        views.bottomNav?.selectedItemId = tab.menuId
-        views.navigationRail?.selectedItemId = tab.menuId
+        isSyncingNavigation = true
+        try {
+            views.bottomNav?.selectedItemId = tab.menuId
+            views.navigationRail?.selectedItemId = tab.menuId
+        } finally {
+            isSyncingNavigation = false
+        }
     }
 
     private val MainTab.menuId: Int
