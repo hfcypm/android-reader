@@ -17,10 +17,9 @@ android {
 
 
 // ViewBinding generation must finish before Kotlin reads the generated Java classes.
-tasks.matching { it.name == "compileDebugKotlin" }.configureEach {
-    dependsOn("dataBindingGenBaseClassesDebug")
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    if (name == "compileDebugKotlin") {
+        dependsOn("dataBindingGenBaseClassesDebug")
+        source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/debug/out")))
+    }
 }
-
-kotlin.sourceSets.getByName("main").kotlin.srcDir(
-    layout.buildDirectory.dir("generated/data_binding_base_class_source_out/debug/out"),
-)
