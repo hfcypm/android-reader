@@ -25,4 +25,9 @@
     <color name="reader_white_40">#66FFFFFF</color>
     <color name="reader_white_16">#29FFFFFF</color>
     <color name="reader_scrim">#66000000</color>
+    <color name="reader_glass_bar">#D9FFFEF9</color>
+    <color name="reader_glass_bar_border">#B3FFFFFF</color>
+    <color name="reader_glass_pill">#59DCE5D6</color>
+    <color name="reader_glass_accent">#3F5D49</color>
+    <color name="reader_glass_inactive">#798178</color>
 </resources>

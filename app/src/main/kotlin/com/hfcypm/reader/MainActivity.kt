@@ -4,26 +4,26 @@ import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.hfcypm.reader.core.designsystem.view.LiquidGlassBackdropHost
+import com.hfcypm.reader.core.designsystem.view.SpringBottomNavBar
 import com.hfcypm.reader.core.domain.repository.SettingsRepository
 import com.hfcypm.reader.core.model.MainTab
 import com.hfcypm.reader.core.model.ThemeMode
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.navigationrail.NavigationRailView
 import com.hfcypm.reader.feature.bookshelf.BookshelfFragment
 import com.hfcypm.reader.feature.home.BookDetailActivity
 import com.hfcypm.reader.feature.home.HomeFragment
 import com.hfcypm.reader.feature.mine.MineFragment
+import com.google.android.material.navigationrail.NavigationRailView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import androidx.lifecycle.lifecycleScope
-import androidx.appcompat.app.AppCompatDelegate
 
 /** App shell owns navigation; feature modules remain unaware of each other. */
 @AndroidEntryPoint
@@ -58,9 +58,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         selectedTab = savedInstanceState?.getString(KEY_TAB)
-            ?.let(MainTab::valueOf) ?: MainTab.HOME
+            ?.let { saved -> MainTab.entries.firstOrNull { it.name == saved } }
+            ?: MainTab.HOME
         setupNavigation()
-        showTab(selectedTab)
+        showTab(selectedTab, animateNav = false)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -75,56 +76,70 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupNavigation() {
-        views.bottomNav?.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.tab_home -> showTab(MainTab.HOME)
-                R.id.tab_bookshelf -> showTab(MainTab.BOOKSHELF)
-                R.id.tab_mine -> showTab(MainTab.MINE)
-                else -> return@setOnItemSelectedListener false
-            }
-            true
+        views.backdropHost?.bindTabBar(views.bottomNav)
+        views.bottomNav?.setOnTabSelectedListener { tab ->
+            showTab(tab, animateNav = true)
         }
         views.navigationRail?.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.tab_home -> showTab(MainTab.HOME)
-                R.id.tab_bookshelf -> showTab(MainTab.BOOKSHELF)
-                R.id.tab_mine -> showTab(MainTab.MINE)
+            if (isSyncingNavigation) return@setOnItemSelectedListener true
+            val target = when (item.itemId) {
+                R.id.tab_home -> MainTab.HOME
+                R.id.tab_bookshelf -> MainTab.BOOKSHELF
+                R.id.tab_mine -> MainTab.MINE
                 else -> return@setOnItemSelectedListener false
             }
+            showTab(target, animateNav = true)
             true
         }
     }
 
-    /** show/hide preserves each tab's view state and ViewModel across switches. */
-    private fun showTab(tab: MainTab) {
-        // Setting selectedItemId invokes the selection listener; ignore that programmatic callback.
-        if (isSyncingNavigation) return
+    /**
+     * Mirrors the reference shell's lazy show/hide strategy: every tab is added once, then kept
+     * alive so scroll position, fragment views and ViewModels survive switches.
+     */
+    private fun showTab(tab: MainTab, animateNav: Boolean = true) {
         selectedTab = tab
-        val target = supportFragmentManager.findFragmentByTag(tab.route)
-            ?: when (tab) {
-                MainTab.HOME -> HomeFragment()
-                MainTab.BOOKSHELF -> BookshelfFragment()
-                MainTab.MINE -> MineFragment()
-            }
+        views.bottomNav?.setCollapsed(false, animate = animateNav)
+        // Programmatic synchronization must never feed back into the user-selection callback.
+        views.bottomNav?.selectTab(tab, animate = animateNav, dispatch = false)
+        syncNavigationRail(tab)
+
+        val fm = supportFragmentManager
+        val target = fm.findFragmentByTag(tab.route)
         if (target is BookshelfFragment) {
             target.onBookSelected = { bookId ->
                 startActivity(BookDetailActivity.createIntent(this, bookId))
             }
         }
-        supportFragmentManager.beginTransaction().apply {
-            MainTab.entries.forEach { entry ->
-                supportFragmentManager.findFragmentByTag(entry.route)?.let {
-                    if (entry == tab) show(it) else hide(it)
+        fm.beginTransaction().apply {
+            setReorderingAllowed(true)
+            MainTab.entries.forEach { candidate ->
+                val fragment = fm.findFragmentByTag(candidate.route)
+                if (fragment != null && candidate != tab && !fragment.isHidden) {
+                    hide(fragment)
                 }
             }
-            if (target.isAdded) show(target) else add(R.id.fragmentContainer, target, tab.route)
-            setReorderingAllowed(true)
+            val destination = target ?: createTabFragment(tab)
+            if (destination.isAdded) show(destination) else add(R.id.fragmentContainer, destination, tab.route)
             commitNowAllowingStateLoss()
         }
+    }
+
+    private fun createTabFragment(tab: MainTab) = when (tab) {
+        MainTab.HOME -> HomeFragment()
+        MainTab.BOOKSHELF -> BookshelfFragment().apply {
+            onBookSelected = { bookId ->
+                startActivity(BookDetailActivity.createIntent(this@MainActivity, bookId))
+            }
+        }
+        MainTab.MINE -> MineFragment()
+    }
+
+    private fun syncNavigationRail(tab: MainTab) {
+        val rail = views.navigationRail ?: return
         isSyncingNavigation = true
         try {
-            views.bottomNav?.selectedItemId = tab.menuId
-            views.navigationRail?.selectedItemId = tab.menuId
+            rail.menu.findItem(tab.menuId)?.isChecked = true
         } finally {
             isSyncingNavigation = false
         }
@@ -144,6 +159,7 @@ class MainActivity : AppCompatActivity() {
 
 private class MainViews(root: android.view.View) {
     val root: android.view.View = root
-    val bottomNav: BottomNavigationView? = root.findViewById(R.id.bottomNav)
+    val backdropHost: LiquidGlassBackdropHost? = root.findViewById(R.id.layoutAppRoot)
+    val bottomNav: SpringBottomNavBar? = root.findViewById(R.id.bottomNav)
     val navigationRail: NavigationRailView? = root.findViewById(R.id.navigationRail)
 }

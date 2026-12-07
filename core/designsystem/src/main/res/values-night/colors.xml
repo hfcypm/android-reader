@@ -12,4 +12,9 @@
     <color name="reader_hero_end">#314C39</color>
     <color name="reader_soft_green">#26352A</color>
     <color name="reader_soft_gold">#352F24</color>
+    <color name="reader_glass_bar">#D9202A23</color>
+    <color name="reader_glass_bar_border">#40FFFFFF</color>
+    <color name="reader_glass_pill">#335A7360</color>
+    <color name="reader_glass_accent">#A8C5A6</color>
+    <color name="reader_glass_inactive">#A0ACA1</color>
 </resources>

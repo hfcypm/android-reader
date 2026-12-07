@@ -10,6 +10,11 @@
         <item name="colorOnSurface">@color/reader_ink</item>
         <item name="android:textColorPrimary">@color/reader_ink</item>
         <item name="android:textColorSecondary">@color/reader_muted</item>
+        <item name="readerGlassBar">@color/reader_glass_bar</item>
+        <item name="readerGlassBarBorder">@color/reader_glass_bar_border</item>
+        <item name="readerGlassPill">@color/reader_glass_pill</item>
+        <item name="readerGlassAccent">@color/reader_glass_accent</item>
+        <item name="readerGlassInactive">@color/reader_glass_inactive</item>
         <item name="materialAlertDialogTheme">@style/Theme.Reader.Dialog</item>
         <item name="bottomSheetDialogTheme">@style/Theme.Reader.BottomSheet</item>
     </style>
