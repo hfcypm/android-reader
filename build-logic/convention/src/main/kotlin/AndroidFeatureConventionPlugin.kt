@@ -11,7 +11,7 @@ import org.gradle.kotlin.dsl.dependencies
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            apply(plugin = "reader.android.library.viewbinding")
+            apply(plugin = "reader.android.library")
             apply(plugin = "reader.hilt")
             apply(plugin = "org.jetbrains.kotlin.plugin.parcelize")
 

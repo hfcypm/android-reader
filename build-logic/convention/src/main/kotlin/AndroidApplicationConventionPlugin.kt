@@ -17,7 +17,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 defaultConfig.targetSdk = AndroidBuildConfig.TARGET_SDK
                 defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 buildFeatures {
-                    viewBinding = true
                     buildConfig = true
                 }
                 testOptions {
