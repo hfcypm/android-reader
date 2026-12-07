@@ -2,9 +2,10 @@ package com.hfcypm.reader.feature.mine
 
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -12,7 +13,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.ThemeMode
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
-import com.hfcypm.reader.databinding.FragmentMineBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -21,24 +21,24 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val binding = FragmentMineBinding.bind(view)
-        binding.editProfile.setOnClickListener { showEditProfile() }
-        binding.themeSetting.setOnClickListener { showThemePicker() }
-        binding.goalSetting.setOnClickListener { showGoalPicker() }
-        binding.aboutSetting.setOnClickListener {
-            Snackbar.make(binding.root, DesignR.string.settings_soon, Snackbar.LENGTH_SHORT).show()
+        val views = MineViews(view)
+        views.editProfile.setOnClickListener { showEditProfile() }
+        views.themeSetting.setOnClickListener { showThemePicker() }
+        views.goalSetting.setOnClickListener { showGoalPicker() }
+        views.aboutSetting.setOnClickListener {
+            Snackbar.make(views.root, DesignR.string.settings_soon, Snackbar.LENGTH_SHORT).show()
         }
 
         launchAndRepeatOnStarted {
             viewModel.uiState.collect { state ->
-                binding.profileName.text = state.profile.nickname
-                binding.profileMotto.text = state.profile.motto
-                binding.avatarInitial.text = state.profile.nickname.take(1)
-                binding.statMinutes.text = state.readMinutes.toString()
-                binding.statFinished.text = state.finishedCount.toString()
-                binding.statFavorites.text = state.favoriteCount.toString()
-                binding.goalValue.text = getString(DesignR.string.minutes_format, state.settings.dailyGoalMinutes)
-                binding.themeValue.text = getString(
+                views.profileName.text = state.profile.nickname
+                views.profileMotto.text = state.profile.motto
+                views.avatarInitial.text = state.profile.nickname.take(1)
+                views.statMinutes.text = state.readMinutes.toString()
+                views.statFinished.text = state.finishedCount.toString()
+                views.statFavorites.text = state.favoriteCount.toString()
+                views.goalValue.text = getString(DesignR.string.minutes_format, state.settings.dailyGoalMinutes)
+                views.themeValue.text = getString(
                     when (state.settings.themeMode) {
                         ThemeMode.SYSTEM -> DesignR.string.theme_system
                         ThemeMode.LIGHT -> DesignR.string.theme_light
@@ -107,5 +107,21 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
         ThemeMode.SYSTEM -> DesignR.string.theme_system
         ThemeMode.LIGHT -> DesignR.string.theme_light
         ThemeMode.DARK -> DesignR.string.theme_dark
+    }
+
+    private class MineViews(root: View) {
+        val root: View = root
+        val editProfile: ImageButton = root.findViewById(R.id.editProfile)
+        val themeSetting: View = root.findViewById(R.id.themeSetting)
+        val goalSetting: View = root.findViewById(R.id.goalSetting)
+        val aboutSetting: View = root.findViewById(R.id.aboutSetting)
+        val profileName: TextView = root.findViewById(R.id.profileName)
+        val profileMotto: TextView = root.findViewById(R.id.profileMotto)
+        val avatarInitial: TextView = root.findViewById(R.id.avatarInitial)
+        val statMinutes: TextView = root.findViewById(R.id.statMinutes)
+        val statFinished: TextView = root.findViewById(R.id.statFinished)
+        val statFavorites: TextView = root.findViewById(R.id.statFavorites)
+        val goalValue: TextView = root.findViewById(R.id.goalValue)
+        val themeValue: TextView = root.findViewById(R.id.themeValue)
     }
 }

@@ -4,16 +4,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
-import com.hfcypm.reader.core.designsystem.R as DesignR
-import com.hfcypm.reader.databinding.FragmentHomeBinding
-import com.hfcypm.reader.databinding.ItemBookBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -23,40 +25,40 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val binding = FragmentHomeBinding.bind(view)
+        val views = HomeViews(view)
         adapter = BookAdapter(::showBookDetail, viewModel::toggleFavorite)
-        binding.bookList.adapter = adapter
-        binding.bookList.setHasFixedSize(true)
-        renderCategories(binding, HomeUiState().categories)
+        views.bookList.adapter = adapter
+        views.bookList.setHasFixedSize(true)
+        renderCategories(views, HomeUiState().categories)
 
         launchAndRepeatOnStarted {
             viewModel.uiState.collect { state ->
                 adapter.submitList(state.books)
-                renderCategories(binding, state.categories, state.selectedCategory)
-                renderContinueCard(binding, state.continueBook)
+                renderCategories(views, state.categories, state.selectedCategory)
+                renderContinueCard(views, state.continueBook)
             }
         }
     }
 
-    private fun renderCategories(binding: FragmentHomeBinding, categories: List<String>, selected: String = "全部") {
-        binding.categoryContainer.removeAllViews()
+    private fun renderCategories(views: HomeViews, categories: List<String>, selected: String = "全部") {
+        views.categoryContainer.removeAllViews()
         categories.forEach { category ->
-            val chip = layoutInflater.inflate(R.layout.item_category, binding.categoryContainer, false) as TextView
+            val chip = layoutInflater.inflate(R.layout.item_category, views.categoryContainer, false) as TextView
             chip.text = category
             chip.isSelected = category == selected
             chip.setOnClickListener { viewModel.selectCategory(category) }
-            binding.categoryContainer.addView(chip)
+            views.categoryContainer.addView(chip)
         }
     }
 
-    private fun renderContinueCard(binding: FragmentHomeBinding, book: Book?) {
-        binding.continueCard.isVisible = book != null
+    private fun renderContinueCard(views: HomeViews, book: Book?) {
+        views.continueCard.isVisible = book != null
         if (book == null) return
-        binding.continueTitle.text = book.title
-        binding.continueAuthor.text = book.author
-        binding.continueProgress.text = getString(DesignR.string.reading_progress, book.progress)
-        binding.continueProgressBar.progress = book.progress
-        binding.continueCard.setOnClickListener { showBookDetail(book) }
+        views.continueTitle.text = book.title
+        views.continueAuthor.text = book.author
+        views.continueProgress.text = getString(DesignR.string.reading_progress, book.progress)
+        views.continueProgressBar.progress = book.progress
+        views.continueCard.setOnClickListener { showBookDetail(book) }
     }
 
     private fun showBookDetail(book: Book) {
@@ -73,31 +75,43 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         dialog.setContentView(sheet)
         dialog.show()
     }
+
+    private class HomeViews(root: View) {
+        val bookList: RecyclerView = root.findViewById(R.id.bookList)
+        val categoryContainer: LinearLayout = root.findViewById(R.id.categoryContainer)
+        val continueCard: View = root.findViewById(R.id.continueCard)
+        val continueTitle: TextView = root.findViewById(R.id.continueTitle)
+        val continueAuthor: TextView = root.findViewById(R.id.continueAuthor)
+        val continueProgress: TextView = root.findViewById(R.id.continueProgress)
+        val continueProgressBar: LinearProgressIndicator = root.findViewById(R.id.continueProgressBar)
+    }
 }
 
 class BookAdapter(
     private val onClick: (Book) -> Unit,
     private val onFavorite: (Book) -> Unit,
 ) : androidx.recyclerview.widget.ListAdapter<Book, BookAdapter.BookViewHolder>(Diff) {
-    class BookViewHolder(private val binding: ItemBookBinding) : androidx.recyclerview.widget.RecyclerView.ViewHolder(binding.root)
+    class BookViewHolder(root: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(root) {
+        val favorite: ImageButton = root.findViewById(R.id.favorite)
+    }
 
-    override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int) = BookViewHolder(
-        ItemBookBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = BookViewHolder(
+        LayoutInflater.from(parent.context).inflate(R.layout.item_book, parent, false),
     )
 
     override fun onBindViewHolder(holder: BookViewHolder, position: Int) {
         val book = getItem(position)
-        with(holder.binding) {
-            coverContainer.background.setTint(book.coverColor.toInt())
-            coverTitle.text = book.title
-            coverAuthor.text = book.author
-            bookTitle.text = book.title
-            bookMeta.text = "★ ${book.rating}  ·  ${book.category}"
+        with(holder) {
+            itemView.findViewById<View>(R.id.coverContainer).background.setTint(book.coverColor.toInt())
+            itemView.findViewById<TextView>(R.id.coverTitle).text = book.title
+            itemView.findViewById<TextView>(R.id.coverAuthor).text = book.author
+            itemView.findViewById<TextView>(R.id.bookTitle).text = book.title
+            itemView.findViewById<TextView>(R.id.bookMeta).text = "★ ${book.rating}  ·  ${book.category}"
             favorite.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
-            favorite.contentDescription = root.context.getString(
+            favorite.contentDescription = itemView.context.getString(
                 if (book.isFavorite) DesignR.string.favorite_remove else DesignR.string.favorite_add,
             )
-            root.setOnClickListener { onClick(book) }
+            itemView.setOnClickListener { onClick(book) }
             favorite.setOnClickListener { onFavorite(book) }
         }
     }

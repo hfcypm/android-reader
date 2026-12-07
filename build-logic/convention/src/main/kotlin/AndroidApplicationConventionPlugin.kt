@@ -5,7 +5,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -30,13 +29,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
             }
 
-            tasks.withType(KotlinCompile::class.java).configureEach {
-                val variant = name.removePrefix("compile").removeSuffix("Kotlin")
-                if (variant !in setOf("debug", "release")) return@configureEach
-                dependsOn("dataBindingGenBaseClasses$variant")
-                include("**/*.java")
-                source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/$variant/out")))
-            }
         }
     }
 }

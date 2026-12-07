@@ -11,7 +11,8 @@ import androidx.fragment.app.Fragment
 import com.hfcypm.reader.core.domain.repository.SettingsRepository
 import com.hfcypm.reader.core.model.MainTab
 import com.hfcypm.reader.core.model.ThemeMode
-import com.hfcypm.reader.databinding.ActivityMainBinding
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationRailView
 import com.hfcypm.reader.feature.home.HomeFragment
 import com.hfcypm.reader.feature.mine.MineFragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -25,7 +26,7 @@ import androidx.appcompat.app.AppCompatDelegate
 /** App shell owns navigation; feature modules remain unaware of each other. */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityMainBinding
+    private lateinit var views: MainViews
     private var selectedTab: MainTab = MainTab.HOME
 
     @Inject lateinit var settingsRepository: SettingsRepository
@@ -33,9 +34,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+        views = MainViews(layoutInflater.inflate(R.layout.activity_main, null))
+        setContentView(views.root)
+        ViewCompat.setOnApplyWindowInsetsListener(views.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             insets
@@ -71,7 +72,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupNavigation() {
-        binding.bottomNav?.setOnItemSelectedListener { item ->
+        views.bottomNav?.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> showTab(MainTab.HOME)
                 R.id.tab_mine -> showTab(MainTab.MINE)
@@ -79,7 +80,7 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
-        binding.navigationRail?.setOnItemSelectedListener { item ->
+        views.navigationRail?.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> showTab(MainTab.HOME)
                 R.id.tab_mine -> showTab(MainTab.MINE)
@@ -107,8 +108,8 @@ class MainActivity : AppCompatActivity() {
             setReorderingAllowed(true)
             commitNowAllowingStateLoss()
         }
-        binding.bottomNav?.selectedItemId = tab.menuId
-        binding.navigationRail?.selectedItemId = tab.menuId
+        views.bottomNav?.selectedItemId = tab.menuId
+        views.navigationRail?.selectedItemId = tab.menuId
     }
 
     private val MainTab.menuId: Int
@@ -117,4 +118,10 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val KEY_TAB = "selected_tab"
     }
+}
+
+private class MainViews(root: android.view.View) {
+    val root: android.view.View = root
+    val bottomNav: BottomNavigationView? = root.findViewById(R.id.bottomNav)
+    val navigationRail: NavigationRailView? = root.findViewById(R.id.navigationRail)
 }

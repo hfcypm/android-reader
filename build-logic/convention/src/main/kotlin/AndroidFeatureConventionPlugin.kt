@@ -3,7 +3,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.dependencies
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /**
  * Feature modules share UI/DI defaults, but may only consume domain contracts.
@@ -15,7 +14,6 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             apply(plugin = "reader.android.library.viewbinding")
             apply(plugin = "reader.hilt")
             apply(plugin = "org.jetbrains.kotlin.plugin.parcelize")
-            configureViewBindingJavaSources()
 
             dependencies {
                 add("implementation", project(":core:common"))
@@ -42,17 +40,3 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
     }
 }
 
-/**
- * KSP does not automatically treat AGP's generated ViewBinding Java as Kotlin
- * compilation input. Register it explicitly so Hilt/KSP and Kotlin see the
- * same binding classes, with the correct generation-task dependency.
- */
-private fun Project.configureViewBindingJavaSources() {
-    tasks.withType(KotlinCompile::class.java).configureEach {
-        val variant = name.removePrefix("compile").removeSuffix("Kotlin")
-        if (variant !in setOf("debug", "release")) return@configureEach
-        dependsOn("dataBindingGenBaseClasses$variant")
-        include("**/*.java")
-        source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/$variant/out")))
-    }
-}

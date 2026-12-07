@@ -5,8 +5,9 @@
 ## 技术栈
 
 - Kotlin 2.1 · JDK 17 · Gradle 8.13 · AGP 8.9 · SDK 35（minSdk 26）
-- XML Views + ViewBinding + Material 3（不使用 Compose）
+- XML Views + Material 3（不使用 Compose）
 - Hilt + Kotlin Symbol Processing（KSP）
+- 页面通过 XML 资源 ID 获取 View，保持与 AGP 生成代码解耦
 - MVVM / 单向数据流：`StateFlow<UiState>` + `repeatOnLifecycle`
 - Room（书架）+ Preferences DataStore（偏好与资料）
 - OkHttp + Jsoup（为后续远程书源和正文净化预留）
