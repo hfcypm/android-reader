@@ -3,6 +3,7 @@ package com.hfcypm.reader.feature.home
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -30,7 +31,7 @@ import java.util.Locale
 
 @AndroidEntryPoint
 class BookDetailActivity : AppCompatActivity() {
-    private val viewModel: BookDetailViewModel by androidx.activity.viewModels()
+    private val viewModel: BookDetailViewModel by viewModels()
     private lateinit var views: DetailViews
     private var summaryExpanded = false
     private var chapterDialog: BottomSheetDialog? = null

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.viewModels
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class ReaderActivity : AppCompatActivity() {
-    private val viewModel: ReaderViewModel by androidx.activity.viewModels()
+    private val viewModel: ReaderViewModel by viewModels()
     private lateinit var views: ReaderViews
     private var controlsVisible = true
     private var pendingChapter = -1
