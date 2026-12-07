@@ -8,15 +8,15 @@ android {
     }
 
     namespace = "com.hfcypm.reader.feature.home"
+
+    // Keep generated ViewBinding Java on the Kotlin compilation source path.
+    sourceSets.getByName("debug").java.srcDir(
+        layout.buildDirectory.dir("generated/data_binding_base_class_source_out/debug/out"),
+    )
 }
 
-// Temporary CI diagnostic; removed once the binding generation pipeline is verified.
-val diagnosticBuildDir = layout.buildDirectory.get().asFile
-val diagnosticViewBinding = (extensions.getByName("android") as com.android.build.api.dsl.LibraryExtension).buildFeatures.viewBinding
-tasks.register("diagnoseViewBinding") {
+
+// ViewBinding generation must finish before Kotlin reads the generated Java classes.
+tasks.named("compileDebugKotlin") {
     dependsOn("dataBindingGenBaseClassesDebug")
-    doLast {
-        println("VIEW_BINDING_ENABLED=$diagnosticViewBinding")
-        println("VIEW_BINDING_FILES=" + diagnosticBuildDir.walkTopDown().filter { it.name.contains("Binding") }.joinToString { it.path })
-    }
 }
