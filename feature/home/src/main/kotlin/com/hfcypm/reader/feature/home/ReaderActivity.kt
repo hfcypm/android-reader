@@ -5,10 +5,11 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.viewModels
+import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -24,9 +25,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.BookChapter
+import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class ReaderActivity : AppCompatActivity() {
@@ -39,6 +42,19 @@ class ReaderActivity : AppCompatActivity() {
     private var renderedChapter: BookChapter? = null
     private var renderedFontSize = -1
     private var renderedTheme: ReaderPageTheme? = null
+    private var renderedPageMode: ReaderPageMode? = null
+    private var paginatedChapterIndex = -1
+    private var paginatedFontSize = -1
+    private var paginatedTheme: ReaderPageTheme? = null
+    private var paginatedWidth = 0
+    private var paginatedHeight = 0
+    private var hasPaginated = false
+    private var hasRestoredInitialBook = false
+    private var hasUserNavigated = false
+    private var pendingStartPosition: StartPosition? = null
+    private var latestScrollFraction = 0f
+
+    private enum class StartPosition { FIRST, LAST, PRESERVE, RESTORE, LATEST }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,26 +74,63 @@ class ReaderActivity : AppCompatActivity() {
 
         views.back.setOnClickListener { finish() }
         views.content.setOnClickListener { toggleControls() }
-        views.previous.setOnClickListener { viewModel.previousChapter() }
-        views.next.setOnClickListener { viewModel.nextChapter() }
+        views.scroll.setOnClickListener { toggleControls() }
+        views.previous.setOnClickListener { openSiblingChapter(-1) }
+        views.next.setOnClickListener { openSiblingChapter(1) }
         views.catalogButton.setOnClickListener { showChapters() }
         views.fontButton.setOnClickListener {
             views.fontPanel.isVisible = !views.fontPanel.isVisible
             views.themePanel.isVisible = false
+            views.pageModePanel.isVisible = false
         }
         views.themeButton.setOnClickListener {
             views.themePanel.isVisible = !views.themePanel.isVisible
             views.fontPanel.isVisible = false
+            views.pageModePanel.isVisible = false
+        }
+        views.pageModeButton.setOnClickListener {
+            views.pageModePanel.isVisible = !views.pageModePanel.isVisible
+            views.fontPanel.isVisible = false
+            views.themePanel.isVisible = false
         }
         views.fontSmaller.setOnClickListener { viewModel.changeFontSize(-1) }
         views.fontLarger.setOnClickListener { viewModel.changeFontSize(1) }
         views.themePaper.setOnClickListener { viewModel.setPageTheme(ReaderPageTheme.PAPER) }
         views.themeGreen.setOnClickListener { viewModel.setPageTheme(ReaderPageTheme.GREEN) }
         views.themeNight.setOnClickListener { viewModel.setPageTheme(ReaderPageTheme.NIGHT) }
+        views.modeSimulation.setOnClickListener { selectPageMode(ReaderPageMode.SIMULATION) }
+        views.modeCover.setOnClickListener { selectPageMode(ReaderPageMode.COVER) }
+        views.modeSlide.setOnClickListener { selectPageMode(ReaderPageMode.SLIDE) }
+        views.modeScroll.setOnClickListener { selectPageMode(ReaderPageMode.SCROLL) }
+        views.modeNone.setOnClickListener { selectPageMode(ReaderPageMode.NONE) }
         views.scroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
             val max = views.content.height - views.scroll.height
             val fraction = if (max <= 0) 1f else (scrollY.toFloat() / max).coerceIn(0f, 1f)
+            latestScrollFraction = fraction
+            if (views.scroll.isPressed) hasUserNavigated = true
             viewModel.onScrollFraction(fraction)
+        }
+        views.pager.onCenterTap = { toggleControls() }
+        views.pager.onPageChanged = { page ->
+            hasUserNavigated = true
+            val pageCount = views.pager.pageCount()
+            val fraction = if (pageCount <= 1) 0f else page / (pageCount - 1f)
+            latestScrollFraction = fraction
+            viewModel.onPageFraction(viewModel.uiState.value.currentChapterIndex, fraction)
+        }
+        views.pager.onRequestChapter = { direction ->
+            hasUserNavigated = true
+            pendingStartPosition = if (direction < 0) StartPosition.LAST else StartPosition.FIRST
+            if (direction > 0) viewModel.nextChapter() else viewModel.previousChapter()
+        }
+        views.pager.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (renderedPageMode != null && renderedPageMode != ReaderPageMode.SCROLL) {
+                val state = viewModel.uiState.value
+                if (state.currentChapter != null && (views.pager.width != paginatedWidth || views.pager.height != paginatedHeight)) {
+                    pendingStartPosition = StartPosition.PRESERVE
+                    rebuildPages(state)
+                }
+            }
         }
         views.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -92,15 +145,14 @@ class ReaderActivity : AppCompatActivity() {
                 val progress = seekBar?.progress ?: return
                 val target = ((progress / 100f) * state.chapters.size).toInt()
                     .coerceIn(0, state.chapters.lastIndex)
+                pendingStartPosition = StartPosition.FIRST
                 viewModel.selectChapter(target)
             }
         })
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    renderReader(state)
-                }
+                viewModel.uiState.collect { state -> renderReader(state) }
             }
         }
     }
@@ -120,22 +172,47 @@ class ReaderActivity : AppCompatActivity() {
         if (state.pageTheme != renderedTheme) {
             applyPageTheme(state.pageTheme)
             renderedTheme = state.pageTheme
+            if (state.pageMode != ReaderPageMode.SCROLL) pendingStartPosition = StartPosition.PRESERVE
         }
         if (state.fontSize != renderedFontSize) {
             views.body.textSize = state.fontSize.toFloat()
             views.fontSize.text = getString(DesignR.string.reader_font_size, state.fontSize)
             renderedFontSize = state.fontSize
+            if (state.pageMode != ReaderPageMode.SCROLL) pendingStartPosition = StartPosition.PRESERVE
         }
         views.themePaper.alpha = if (state.pageTheme == ReaderPageTheme.PAPER) 1f else 0.45f
         views.themeGreen.alpha = if (state.pageTheme == ReaderPageTheme.GREEN) 1f else 0.45f
         views.themeNight.alpha = if (state.pageTheme == ReaderPageTheme.NIGHT) 1f else 0.45f
 
+        if (state.pageMode != renderedPageMode) {
+            renderedPageMode = state.pageMode
+            views.scroll.isVisible = state.pageMode == ReaderPageMode.SCROLL
+            views.pager.isVisible = state.pageMode != ReaderPageMode.SCROLL
+            views.pager.setPageMode(state.pageMode)
+            updatePageModeButtons(state.pageMode)
+            if (state.pageMode == ReaderPageMode.SCROLL) {
+                views.scroll.post { scrollToFraction(latestScrollFraction) }
+            } else if (pendingStartPosition != StartPosition.LATEST) {
+                pendingStartPosition = StartPosition.PRESERVE
+            }
+        }
+
         val book = state.book
-        if (book != null) views.bookTitle.text = book.title
+        if (book != null) {
+            views.bookTitle.text = book.title
+            if (!hasRestoredInitialBook && !hasUserNavigated && state.pageMode != ReaderPageMode.SCROLL) {
+                hasRestoredInitialBook = true
+                pendingStartPosition = StartPosition.RESTORE
+                paginatedChapterIndex = -1
+            }
+        }
         val chapter = state.currentChapter
-        if (chapter != null && (chapter != renderedChapter || state.currentChapterIndex != renderedChapterIndex)) {
+        val chapterChanged = chapter != null &&
+            (chapter != renderedChapter || state.currentChapterIndex != renderedChapterIndex)
+        if (chapter != null && chapterChanged) {
             renderedChapter = chapter
             renderedChapterIndex = state.currentChapterIndex
+            if (pendingStartPosition == null) pendingStartPosition = StartPosition.FIRST
             views.chapterKicker.text = getString(DesignR.string.reader_chapter_kicker, chapter.index + 1)
             views.chapterTitle.text = chapter.title
             views.chapterMeta.text = getString(
@@ -161,8 +238,22 @@ class ReaderActivity : AppCompatActivity() {
                 state.currentChapterIndex + 1,
                 state.chapters.size,
             )
-            views.scroll.post { views.scroll.scrollTo(0, 0) }
+            if (state.pageMode == ReaderPageMode.SCROLL) {
+                latestScrollFraction = 0f
+                viewModel.onScrollFraction(0f)
+                views.scroll.post { views.scroll.scrollTo(0, 0) }
+            }
         }
+        if (state.pageMode != ReaderPageMode.SCROLL && chapter != null) {
+            val needsPagination = chapterChanged ||
+                paginatedChapterIndex != state.currentChapterIndex ||
+                paginatedFontSize != state.fontSize ||
+                paginatedTheme != state.pageTheme ||
+                paginatedWidth != views.pager.width ||
+                paginatedHeight != views.pager.height
+            if (needsPagination) rebuildPages(state)
+        }
+
         val progress = book?.progress ?: state.overallProgress
         views.bottomProgress.progress = progress
         views.progressText.text = getString(DesignR.string.reader_progress, progress)
@@ -175,14 +266,121 @@ class ReaderActivity : AppCompatActivity() {
             else -> ""
         }
         if (state.error != null) {
+            views.scroll.isVisible = true
+            views.pager.isVisible = false
             views.chapterTitle.text = getString(DesignR.string.reader_error)
             views.body.text = state.error
         }
         if (pendingChapter >= 0 && state.chapters.isNotEmpty()) {
             val target = pendingChapter
             pendingChapter = -1
+            pendingStartPosition = StartPosition.FIRST
             viewModel.selectChapter(target)
         }
+    }
+
+    private fun rebuildPages(state: ReaderUiState) {
+        val chapter = state.currentChapter ?: return
+        if (views.pager.width <= 0 || views.pager.height <= 0) return
+        val style = ReaderPageStyle(
+            resources = resources,
+            width = views.pager.width,
+            height = views.pager.height,
+            fontSizeSp = state.fontSize,
+            pageTheme = state.pageTheme,
+        )
+        val pages = ReaderPaginator.paginate(
+            chapterIndex = state.currentChapterIndex,
+            chapterTitle = chapter.title,
+            content = chapter.content.ifBlank { getString(DesignR.string.reader_no_content) },
+            style = style,
+        )
+        val oldPageCount = views.pager.pageCount()
+        val oldPageIndex = views.pager.currentPageIndex()
+        val book = state.book
+        val chapterFraction = if (book != null && state.chapters.isNotEmpty()) {
+            (book.progress / 100f * state.chapters.size - state.currentChapterIndex).coerceIn(0f, 1f)
+        } else {
+            latestScrollFraction
+        }
+        val start = when (pendingStartPosition ?: if (hasPaginated) StartPosition.PRESERVE else StartPosition.RESTORE) {
+            StartPosition.FIRST -> 0
+            StartPosition.LAST -> pages.lastIndex
+            StartPosition.PRESERVE -> {
+                if (paginatedChapterIndex == state.currentChapterIndex && oldPageCount > 1 && pages.size > 1) {
+                    (oldPageIndex / (oldPageCount - 1f) * (pages.size - 1)).roundToInt()
+                } else {
+                    (chapterFraction * (pages.size - 1)).roundToInt()
+                }
+            }
+            StartPosition.RESTORE -> (chapterFraction * (pages.size - 1)).roundToInt()
+            StartPosition.LATEST -> (latestScrollFraction * (pages.size - 1)).roundToInt()
+        }.coerceIn(0, pages.lastIndex)
+        pendingStartPosition = null
+        views.pager.setPageMode(state.pageMode)
+        views.pager.setPageTheme(state.pageTheme)
+        views.pager.setFontSize(state.fontSize)
+        views.pager.setPages(pages, start)
+        paginatedChapterIndex = state.currentChapterIndex
+        paginatedFontSize = state.fontSize
+        paginatedTheme = state.pageTheme
+        paginatedWidth = views.pager.width
+        paginatedHeight = views.pager.height
+        hasPaginated = true
+        latestScrollFraction = if (pages.size <= 1) 0f else start / (pages.size - 1f)
+        viewModel.onPageFraction(state.currentChapterIndex, latestScrollFraction)
+    }
+
+    private fun selectPageMode(mode: ReaderPageMode) {
+        if (viewModel.uiState.value.pageMode == mode) {
+            views.pageModePanel.isVisible = false
+            return
+        }
+        val wasScroll = viewModel.uiState.value.pageMode == ReaderPageMode.SCROLL
+        if (mode == ReaderPageMode.SCROLL) {
+            latestScrollFraction = if (views.pager.pageCount() <= 1) 0f
+            else views.pager.currentPageIndex() / (views.pager.pageCount() - 1f)
+        } else if (wasScroll) {
+            latestScrollFraction = currentScrollFraction()
+        }
+        pendingStartPosition = if (wasScroll) StartPosition.LATEST else StartPosition.PRESERVE
+        viewModel.setPageMode(mode)
+        views.pageModePanel.isVisible = false
+    }
+
+    private fun updatePageModeButtons(mode: ReaderPageMode) {
+        val state = viewModel.uiState.value
+        val text = when (state.pageTheme) {
+            ReaderPageTheme.PAPER -> getColor(DesignR.color.reader_page_text_paper)
+            ReaderPageTheme.GREEN -> getColor(DesignR.color.reader_page_text_green)
+            ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_page_text_night)
+        }
+        val muted = if (state.pageTheme == ReaderPageTheme.NIGHT) Color.rgb(163, 173, 162)
+        else Color.rgb(121, 128, 120)
+        views.pageModeButtons.forEach { (buttonMode, button) ->
+            button.setTextColor(if (buttonMode == mode) state.pageTheme.accentFor(text) else muted)
+            button.alpha = if (buttonMode == mode) 1f else 0.72f
+        }
+    }
+
+    private fun ReaderPageTheme.accentFor(@Suppress("UNUSED_PARAMETER") text: Int): Int = when (this) {
+        ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_gold)
+        else -> getColor(DesignR.color.reader_green)
+    }
+
+    private fun openSiblingChapter(direction: Int) {
+        pendingStartPosition = StartPosition.FIRST
+        if (direction > 0) viewModel.nextChapter() else viewModel.previousChapter()
+    }
+
+    private fun currentScrollFraction(): Float {
+        val max = views.content.height - views.scroll.height
+        return if (max <= 0) 1f else (views.scroll.scrollY.toFloat() / max).coerceIn(0f, 1f)
+    }
+
+    private fun scrollToFraction(fraction: Float) {
+        val max = views.content.height - views.scroll.height
+        if (max > 0) views.scroll.scrollTo(0, (max * fraction.coerceIn(0f, 1f)).roundToInt())
     }
 
     private fun applyPageTheme(theme: ReaderPageTheme) {
@@ -203,6 +401,7 @@ class ReaderActivity : AppCompatActivity() {
         views.root.setBackgroundColor(background)
         views.topBar.setBackgroundColor(background)
         views.bottomPanel.setBackgroundColor(background)
+        views.back.imageTintList = ColorStateList.valueOf(text)
         views.bookTitle.setTextColor(text)
         views.chapterTitle.setTextColor(text)
         views.body.setTextColor(text)
@@ -215,6 +414,16 @@ class ReaderActivity : AppCompatActivity() {
         views.previous.setTextColor(accent)
         ViewCompat.setBackgroundTintList(views.next, ColorStateList.valueOf(accent))
         views.bottomProgress.setIndicatorColor(accent)
+        views.actionGroups.forEach { group ->
+            for (index in 0 until group.childCount) {
+                when (val child = group.getChildAt(index)) {
+                    is TextView -> child.setTextColor(text)
+                    is ImageView -> child.imageTintList = ColorStateList.valueOf(text)
+                }
+            }
+        }
+        views.pager.setPageTheme(theme)
+        updatePageModeButtons(viewModel.uiState.value.pageMode)
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = theme != ReaderPageTheme.NIGHT
         controller.isAppearanceLightNavigationBars = theme != ReaderPageTheme.NIGHT
@@ -222,15 +431,26 @@ class ReaderActivity : AppCompatActivity() {
 
     private fun toggleControls() {
         controlsVisible = !controlsVisible
-        listOf(views.topBar, views.bottomPanel).forEach { view ->
-            view.animate().cancel()
-            if (controlsVisible) {
-                view.isVisible = true
-                view.alpha = 0f
-                view.animate().alpha(1f).setDuration(180).start()
-            } else {
-                view.animate().alpha(0f).setDuration(160).withEndAction { view.isVisible = false }.start()
-            }
+        if (!controlsVisible) {
+            views.fontPanel.isVisible = false
+            views.themePanel.isVisible = false
+            views.pageModePanel.isVisible = false
+        }
+        animateChrome(views.topBar, controlsVisible, -views.topBar.height.toFloat())
+        animateChrome(views.bottomPanel, controlsVisible, views.bottomPanel.height.toFloat())
+        animateChrome(views.bottomProgress, controlsVisible, views.bottomProgress.height.toFloat())
+    }
+
+    private fun animateChrome(view: android.view.View, show: Boolean, hiddenTranslation: Float) {
+        view.animate().cancel()
+        if (show) {
+            view.isVisible = true
+            view.alpha = 0f
+            view.translationY = hiddenTranslation
+            view.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        } else {
+            view.animate().alpha(0f).translationY(hiddenTranslation).setDuration(180)
+                .withEndAction { view.isVisible = false }.start()
         }
     }
 
@@ -244,6 +464,7 @@ class ReaderActivity : AppCompatActivity() {
         val recycler = sheet.findViewById<RecyclerView>(R.id.chapterList)
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = ChapterAdapter(state.currentChapterIndex) { chapter ->
+            pendingStartPosition = StartPosition.FIRST
             viewModel.selectChapter(chapter.index)
             dialog.dismiss()
         }.also { it.submitList(state.chapters) }
@@ -269,6 +490,7 @@ class ReaderActivity : AppCompatActivity() {
         val root: android.view.View = root.findViewById(R.id.readerRoot)
         val scroll: NestedScrollView = root.findViewById(R.id.readerScroll)
         val content: android.view.View = root.findViewById(R.id.readerContentContainer)
+        val pager: PageTurnView = root.findViewById(R.id.readerPager)
         val topBar: android.view.View = root.findViewById(R.id.readerTopBar)
         val bottomPanel: android.view.View = root.findViewById(R.id.readerBottomPanel)
         val bottomProgress: com.google.android.material.progressindicator.LinearProgressIndicator = root.findViewById(R.id.readerBottomProgress)
@@ -288,16 +510,37 @@ class ReaderActivity : AppCompatActivity() {
         val catalogButton: android.view.View = root.findViewById(R.id.readerCatalogButton)
         val fontButton: android.view.View = root.findViewById(R.id.readerFontButton)
         val themeButton: android.view.View = root.findViewById(R.id.readerThemeButton)
+        val pageModeButton: android.view.View = root.findViewById(R.id.readerPageModeButton)
         val fontPanel: android.view.View = root.findViewById(R.id.readerFontPanel)
         val themePanel: android.view.View = root.findViewById(R.id.readerThemePanel)
+        val pageModePanel: android.view.View = root.findViewById(R.id.readerPageModePanel)
         val fontSmaller: TextView = root.findViewById(R.id.readerFontSmaller)
         val fontLarger: TextView = root.findViewById(R.id.readerFontLarger)
         val fontSize: TextView = root.findViewById(R.id.readerFontSize)
         val themePaper: android.view.View = root.findViewById(R.id.readerThemePaper)
         val themeGreen: android.view.View = root.findViewById(R.id.readerThemeGreen)
         val themeNight: android.view.View = root.findViewById(R.id.readerThemeNight)
+        val modeSimulation: TextView = root.findViewById(R.id.readerModeSimulation)
+        val modeCover: TextView = root.findViewById(R.id.readerModeCover)
+        val modeSlide: TextView = root.findViewById(R.id.readerModeSlide)
+        val modeScroll: TextView = root.findViewById(R.id.readerModeScroll)
+        val modeNone: TextView = root.findViewById(R.id.readerModeNone)
         val loading: android.view.View = root.findViewById(R.id.readerLoading)
         val loadingIndicator: android.view.View = root.findViewById(R.id.readerLoadingIndicator)
         val loadingText: TextView = root.findViewById(R.id.readerLoadingText)
+
+        val pageModeButtons: Map<ReaderPageMode, TextView> = mapOf(
+            ReaderPageMode.SIMULATION to modeSimulation,
+            ReaderPageMode.COVER to modeCover,
+            ReaderPageMode.SLIDE to modeSlide,
+            ReaderPageMode.SCROLL to modeScroll,
+            ReaderPageMode.NONE to modeNone,
+        )
+        val actionGroups: List<android.view.ViewGroup> = listOf(
+            catalogButton as android.view.ViewGroup,
+            fontButton as android.view.ViewGroup,
+            themeButton as android.view.ViewGroup,
+            pageModeButton as android.view.ViewGroup,
+        )
     }
 }

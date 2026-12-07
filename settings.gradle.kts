@@ -54,4 +54,5 @@ include(":core:ui")
 
 // Business features. Never depend on each other directly.
 include(":feature:home")
+include(":feature:bookshelf")
 include(":feature:mine")

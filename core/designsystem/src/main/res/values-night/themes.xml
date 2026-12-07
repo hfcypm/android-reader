@@ -13,4 +13,31 @@
         <item name="materialAlertDialogTheme">@style/Theme.Reader.Dialog</item>
         <item name="bottomSheetDialogTheme">@style/Theme.Reader.BottomSheet</item>
     </style>
+    <style name="Widget.Reader.PageMode" parent="Widget.AppCompat.TextView">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">3dp</item>
+        <item name="android:background">@drawable/bg_reader_control</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Reader.Navigation" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+    <style name="TextAppearance.Reader.Navigation.Active" parent="TextAppearance.Reader.Navigation">
+        <item name="android:fontFamily">sans-medium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="ShapeAppearance.Reader.Navigation.ActiveIndicator" parent="ShapeAppearance.Material3.Corner.Full" />
+    <style name="Widget.Reader.Navigation.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">62dp</item>
+        <item name="android:height">34dp</item>
+        <item name="android:color">@color/reader_sage</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Reader.Navigation.ActiveIndicator</item>
+    </style>
 </resources>

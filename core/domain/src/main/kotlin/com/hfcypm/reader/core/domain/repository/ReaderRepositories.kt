@@ -4,9 +4,11 @@ import com.hfcypm.reader.core.common.result.AppResult
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.model.BookChapter
 import com.hfcypm.reader.core.model.BookImportProgress
+import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import com.hfcypm.reader.core.model.ReaderProfile
 import com.hfcypm.reader.core.model.ReaderSettings
+import com.hfcypm.reader.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 
 /** Feature modules depend on these contracts only; implementations live in :core:data. */
@@ -27,6 +29,7 @@ interface LibraryRepository {
 
     suspend fun addToBookshelf(bookId: String)
     suspend fun removeFromBookshelf(bookId: String)
+    suspend fun reorderBookshelf(bookIds: List<String>)
 
     /** Removes an imported book that the user explicitly chose not to keep. */
     suspend fun discardImport(bookId: String)
@@ -42,7 +45,8 @@ interface ProfileRepository {
 
 interface SettingsRepository {
     val settings: Flow<ReaderSettings>
-    suspend fun setThemeMode(mode: com.hfcypm.reader.core.model.ThemeMode)
+    suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setReaderFontSize(size: Int)
     suspend fun setReaderPageTheme(theme: ReaderPageTheme)
+    suspend fun setReaderPageMode(mode: ReaderPageMode)
 }

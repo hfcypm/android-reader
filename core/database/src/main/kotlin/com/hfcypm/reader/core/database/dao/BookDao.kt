@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookDao {
-    @Query("SELECT * FROM books WHERE isInBookshelf = 1 ORDER BY importedAt DESC, sortOrder ASC")
+    @Query("SELECT * FROM books WHERE isInBookshelf = 1 ORDER BY shelfOrder ASC, importedAt DESC, sortOrder ASC")
     fun observeBooks(): Flow<List<BookEntity>>
 
     @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
@@ -33,6 +33,27 @@ interface BookDao {
 
     @Query("UPDATE books SET isInBookshelf = :inBookshelf WHERE id = :bookId")
     suspend fun setInBookshelf(bookId: String, inBookshelf: Boolean)
+
+    @Query(
+        "SELECT COALESCE(MAX(shelfOrder), -1) + 1 FROM books " +
+            "WHERE isInBookshelf = 1 AND id != :bookId",
+    )
+    suspend fun nextShelfOrder(bookId: String): Int
+
+    @Query("UPDATE books SET shelfOrder = :order WHERE id = :bookId")
+    suspend fun setShelfOrder(bookId: String, order: Int)
+
+    @Transaction
+    suspend fun addToShelf(bookId: String) {
+        val nextOrder = nextShelfOrder(bookId)
+        setShelfOrder(bookId, nextOrder)
+        setInBookshelf(bookId, true)
+    }
+
+    @Transaction
+    suspend fun updateShelfOrders(bookIds: List<String>) {
+        bookIds.forEachIndexed { index, id -> setShelfOrder(id, index) }
+    }
 
     @Query("DELETE FROM books WHERE id = :bookId AND isInBookshelf = 0")
     suspend fun deleteUnshelvedBook(bookId: String)

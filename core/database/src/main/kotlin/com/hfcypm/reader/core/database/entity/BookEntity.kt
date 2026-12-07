@@ -23,4 +23,5 @@ data class BookEntity(
     val wordCount: Int = 0,
     val importedAt: Long = 0L,
     val lastReadChapter: Int = 0,
+    val shelfOrder: Int = 0,
 )

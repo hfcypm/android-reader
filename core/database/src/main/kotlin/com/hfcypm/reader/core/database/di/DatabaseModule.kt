@@ -19,7 +19,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): ReaderDatabase =
         Room.databaseBuilder(context, ReaderDatabase::class.java, "reader.db")
-            .addMigrations(ReaderMigrations.MIGRATION_1_2)
+            .addMigrations(ReaderMigrations.MIGRATION_1_2, ReaderMigrations.MIGRATION_2_3)
             .build()
 
     @Provides

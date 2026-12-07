@@ -47,11 +47,15 @@ class DefaultLibraryRepository @Inject constructor(
     }
 
     override suspend fun addToBookshelf(bookId: String) {
-        bookDao.setInBookshelf(bookId, true)
+        bookDao.addToShelf(bookId)
     }
 
     override suspend fun removeFromBookshelf(bookId: String) {
         bookDao.setInBookshelf(bookId, false)
+    }
+
+    override suspend fun reorderBookshelf(bookIds: List<String>) {
+        bookDao.updateShelfOrders(bookIds.distinct())
     }
 
     override suspend fun discardImport(bookId: String) {
@@ -123,6 +127,7 @@ class DefaultLibraryRepository @Inject constructor(
                 wordCount = parsed.wordCount,
                 importedAt = now,
                 lastReadChapter = 0,
+                shelfOrder = 0,
             )
             bookDao.upsert(entity)
             onProgress(BookImportProgress(100, "导入成功"))
@@ -276,4 +281,5 @@ private fun BookEntity.toDomain() = Book(
     wordCount = wordCount,
     importedAt = importedAt,
     lastReadChapter = lastReadChapter,
+    shelfOrder = shelfOrder,
 )

@@ -10,6 +10,7 @@ import com.hfcypm.reader.core.domain.usecase.ObserveBookUseCase
 import com.hfcypm.reader.core.domain.usecase.UpdateReadingProgressUseCase
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.model.BookChapter
+import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ data class ReaderUiState(
     val error: String? = null,
     val fontSize: Int = 18,
     val pageTheme: ReaderPageTheme = ReaderPageTheme.PAPER,
+    val pageMode: ReaderPageMode = ReaderPageMode.SIMULATION,
 ) {
     val currentChapter: BookChapter? get() = chapters.getOrNull(currentChapterIndex)
     val overallProgress: Int
@@ -63,6 +65,7 @@ class ReaderViewModel @Inject constructor(
                     it.copy(
                         fontSize = settings.readerFontSize,
                         pageTheme = settings.readerPageTheme,
+                        pageMode = settings.readerPageMode,
                     )
                 }
             }
@@ -98,6 +101,15 @@ class ReaderViewModel @Inject constructor(
         _uiState.update { it.copy(book = it.book?.copy(progress = progress)) }
     }
 
+    fun onPageFraction(chapterIndex: Int, fraction: Float) {
+        val state = _uiState.value
+        if (state.chapters.isEmpty()) return
+        val safeChapter = chapterIndex.coerceIn(0, state.chapters.lastIndex)
+        val chapterProgress = (safeChapter + fraction.coerceIn(0f, 1f)) / state.chapters.size
+        val progress = (chapterProgress * 100).roundToInt().coerceIn(0, 100)
+        _uiState.update { it.copy(book = it.book?.copy(progress = progress)) }
+    }
+
     fun saveProgress() {
         val state = _uiState.value
         val book = state.book ?: return
@@ -113,5 +125,9 @@ class ReaderViewModel @Inject constructor(
 
     fun setPageTheme(theme: ReaderPageTheme) {
         viewModelScope.launch { settingsRepository.setReaderPageTheme(theme) }
+    }
+
+    fun setPageMode(mode: ReaderPageMode) {
+        viewModelScope.launch { settingsRepository.setReaderPageMode(mode) }
     }
 }

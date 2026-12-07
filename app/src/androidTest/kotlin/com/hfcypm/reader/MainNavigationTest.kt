@@ -14,6 +14,8 @@ class MainNavigationTest {
     fun switchToMine() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
+                activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.tab_bookshelf
+                assertNotNull(activity.supportFragmentManager.findFragmentByTag(MainTab.BOOKSHELF.route))
                 activity.findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.tab_mine
                 assertNotNull(activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route))
             }

@@ -15,4 +15,11 @@ object ReaderMigrations {
             db.execSQL("ALTER TABLE books ADD COLUMN lastReadChapter INTEGER NOT NULL DEFAULT 0")
         }
     }
+
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE books ADD COLUMN shelfOrder INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("UPDATE books SET shelfOrder = sortOrder")
+        }
+    }
 }
