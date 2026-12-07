@@ -1,5 +1,9 @@
 pluginManagement {
     repositories {
+        maven {
+            isAllowInsecureProtocol = true
+            url = uri("http://maven.aliyun.com/nexus/content/groups/public/")
+        }
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -8,6 +12,10 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        maven {
+            isAllowInsecureProtocol = true
+            url = uri("http://maven.aliyun.com/nexus/content/groups/public/")
+        }
         google()
         mavenCentral()
     }
