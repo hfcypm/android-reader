@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
@@ -19,9 +20,11 @@ import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.PI
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 class PageTurnView @JvmOverloads constructor(
     context: Context,
@@ -33,6 +36,11 @@ class PageTurnView @JvmOverloads constructor(
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val bitmapCache = object : LruCache<Int, Bitmap>(3) {
+        override fun entryRemoved(evicted: Boolean, key: Int, oldValue: Bitmap, newValue: Bitmap?) {
+            if (evicted || newValue == null) oldValue.recycle()
+        }
+    }
+    private val backdropCache = object : LruCache<Int, Bitmap>(2) {
         override fun entryRemoved(evicted: Boolean, key: Int, oldValue: Bitmap, newValue: Bitmap?) {
             if (evicted || newValue == null) oldValue.recycle()
         }
@@ -290,14 +298,23 @@ class PageTurnView @JvmOverloads constructor(
     }
 
     private fun updateDraggedCorner(x: Float, y: Float) {
-        cornerX = x.coerceIn(0f, width.toFloat())
-        cornerY = y.coerceIn(0f, height.toFloat())
-        val signedDistance = if (dragDirection > 0) cornerAnchorX - cornerX else cornerX - cornerAnchorX
+        val fingerX = x.coerceIn(0f, width.toFloat())
+        val fingerY = y.coerceIn(0f, height.toFloat())
+        val signedDistance = if (dragDirection > 0) cornerAnchorX - fingerX else fingerX - cornerAnchorX
         val rawProgress = signedDistance / width.coerceAtLeast(1)
         dragProgress = if (boundaryDrag) {
             (rawProgress * 0.18f).coerceIn(0f, MAX_BOUNDARY_PROGRESS)
         } else {
             rawProgress.coerceIn(0f, 1f)
+        }
+        if (pageMode == ReaderPageMode.SIMULATION && !boundaryDrag) {
+            // A restrained response keeps the paper attached to the gesture without making the
+            // curl sweep across the whole screen on a small drag.
+            cornerX = cornerAnchorX + (fingerX - cornerAnchorX) * CURL_FOLLOW_X
+            cornerY = cornerAnchorY + (fingerY - cornerAnchorY) * CURL_FOLLOW_Y
+        } else {
+            cornerX = fingerX
+            cornerY = fingerY
         }
     }
 
@@ -331,7 +348,7 @@ class PageTurnView @JvmOverloads constructor(
     private fun settle(commit: Boolean, releaseVelocity: Float) {
         val direction = dragDirection
         if (commit && !boundaryDrag && hasPage(currentPage + direction)) {
-            val targetX = cornerAnchorX - direction * width * 2f
+            val targetX = if (direction > 0) -width.toFloat() else width * 2f
             animateTurn(
                 direction = direction,
                 from = dragProgress,
@@ -454,6 +471,7 @@ class PageTurnView @JvmOverloads constructor(
     private fun clearBitmaps() {
         pageCurlRenderer.clear()
         bitmapCache.evictAll()
+        backdropCache.evictAll()
     }
 
     private fun bitmapFor(index: Int): Bitmap? {
@@ -466,7 +484,31 @@ class PageTurnView @JvmOverloads constructor(
         return bitmap
     }
 
+    private fun backdropFor(index: Int): Bitmap? {
+        if (index !in pages.indices) return null
+        backdropCache.get(index)?.let { return it }
+        val source = bitmapFor(index) ?: return null
+        val smallWidth = (width / BACKDROP_DOWNSCALE).coerceAtLeast(1)
+        val smallHeight = (height / BACKDROP_DOWNSCALE).coerceAtLeast(1)
+        val downscaled = Bitmap.createScaledBitmap(source, smallWidth, smallHeight, true)
+        val pixels = IntArray(smallWidth * smallHeight)
+        downscaled.getPixels(pixels, 0, smallWidth, 0, 0, smallWidth, smallHeight)
+        if (downscaled !== source) downscaled.recycle()
+        val softened = boxBlur(pixels, smallWidth, smallHeight, BACKDROP_BLUR_RADIUS)
+        val backdrop = Bitmap.createBitmap(smallWidth, smallHeight, Bitmap.Config.ARGB_8888)
+        backdrop.setPixels(softened, 0, smallWidth, 0, 0, smallWidth, smallHeight)
+        backdropCache.put(index, backdrop)
+        return backdrop
+    }
+
+    private fun backdropBlurAmount(): Float {
+        val progress = dragProgress.coerceIn(0f, 1f)
+        return (BACKDROP_BLUR_OPACITY * sin(PI.toFloat() * progress)).coerceIn(0f, 1f)
+    }
+
     private fun drawSimulationNext(canvas: Canvas, current: Bitmap, next: Bitmap, progress: Float) {
+        val backdrop = backdropFor(currentPage + 1)
+        val blur = backdropBlurAmount()
         if (trackingCorner) {
             pageCurlRenderer.drawCorner(
                 canvas = canvas,
@@ -477,6 +519,8 @@ class PageTurnView @JvmOverloads constructor(
                 cornerX = cornerX,
                 cornerY = cornerY,
                 theme = pageTheme,
+                destinationBackdrop = backdrop,
+                backdropBlur = blur,
             )
         } else {
             pageCurlRenderer.draw(
@@ -486,11 +530,15 @@ class PageTurnView @JvmOverloads constructor(
                 progress = progress,
                 forward = true,
                 theme = pageTheme,
+                destinationBackdrop = backdrop,
+                backdropBlur = blur,
             )
         }
     }
 
     private fun drawSimulationPrevious(canvas: Canvas, current: Bitmap, previous: Bitmap, progress: Float) {
+        val backdrop = backdropFor(currentPage - 1)
+        val blur = backdropBlurAmount()
         if (trackingCorner) {
             pageCurlRenderer.drawCorner(
                 canvas = canvas,
@@ -501,6 +549,8 @@ class PageTurnView @JvmOverloads constructor(
                 cornerX = cornerX,
                 cornerY = cornerY,
                 theme = pageTheme,
+                destinationBackdrop = backdrop,
+                backdropBlur = blur,
             )
         } else {
             pageCurlRenderer.draw(
@@ -510,6 +560,8 @@ class PageTurnView @JvmOverloads constructor(
                 progress = progress,
                 forward = false,
                 theme = pageTheme,
+                destinationBackdrop = backdrop,
+                backdropBlur = blur,
             )
         }
     }
@@ -592,5 +644,73 @@ class PageTurnView @JvmOverloads constructor(
     private companion object {
         const val EDGE_GESTURE_FRACTION = 0.30f
         const val MAX_BOUNDARY_PROGRESS = 0.085f
+        const val CURL_FOLLOW_X = 0.78f
+        const val CURL_FOLLOW_Y = 0.64f
+        const val BACKDROP_DOWNSCALE = 3
+        const val BACKDROP_BLUR_RADIUS = 2
+        const val BACKDROP_BLUR_OPACITY = 0.42f
+
+        /** A small two-pass box blur used on a 1/3-size bitmap; cheap enough to cache per page. */
+        fun boxBlur(source: IntArray, width: Int, height: Int, radius: Int): IntArray {
+            if (radius <= 0 || width <= 0 || height <= 0) return source
+            val horizontal = IntArray(source.size)
+            val result = IntArray(source.size)
+            val kernel = radius * 2 + 1
+            for (y in 0 until height) {
+                var alpha = 0
+                var red = 0
+                var green = 0
+                var blue = 0
+                for (offset in -radius..radius) {
+                    val color = source[y * width + offset.coerceIn(0, width - 1)]
+                    alpha += Color.alpha(color)
+                    red += Color.red(color)
+                    green += Color.green(color)
+                    blue += Color.blue(color)
+                }
+                for (x in 0 until width) {
+                    horizontal[y * width + x] = Color.argb(
+                        alpha / kernel,
+                        red / kernel,
+                        green / kernel,
+                        blue / kernel,
+                    )
+                    val outgoing = source[y * width + (x - radius).coerceIn(0, width - 1)]
+                    val incoming = source[y * width + (x + radius + 1).coerceIn(0, width - 1)]
+                    alpha += Color.alpha(incoming) - Color.alpha(outgoing)
+                    red += Color.red(incoming) - Color.red(outgoing)
+                    green += Color.green(incoming) - Color.green(outgoing)
+                    blue += Color.blue(incoming) - Color.blue(outgoing)
+                }
+            }
+            for (x in 0 until width) {
+                var alpha = 0
+                var red = 0
+                var green = 0
+                var blue = 0
+                for (offset in -radius..radius) {
+                    val color = horizontal[offset.coerceIn(0, height - 1) * width + x]
+                    alpha += Color.alpha(color)
+                    red += Color.red(color)
+                    green += Color.green(color)
+                    blue += Color.blue(color)
+                }
+                for (y in 0 until height) {
+                    result[y * width + x] = Color.argb(
+                        alpha / kernel,
+                        red / kernel,
+                        green / kernel,
+                        blue / kernel,
+                    )
+                    val outgoing = horizontal[(y - radius).coerceIn(0, height - 1) * width + x]
+                    val incoming = horizontal[(y + radius + 1).coerceIn(0, height - 1) * width + x]
+                    alpha += Color.alpha(incoming) - Color.alpha(outgoing)
+                    red += Color.red(incoming) - Color.red(outgoing)
+                    green += Color.green(incoming) - Color.green(outgoing)
+                    blue += Color.blue(incoming) - Color.blue(outgoing)
+                }
+            }
+            return result
+        }
     }
 }
