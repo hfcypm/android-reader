@@ -52,8 +52,7 @@ private fun Project.configureViewBindingJavaSources() {
         val variant = name.removePrefix("compile").removeSuffix("Kotlin")
         if (variant.isEmpty() || variant.contains("Test")) return@configureEach
         dependsOn("dataBindingGenBaseClasses$variant")
-        javaSources.from(
-            fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/$variant/out")),
-        )
+        include("**/*.java")
+        source(fileTree(layout.buildDirectory.dir("generated/data_binding_base_class_source_out/$variant/out")))
     }
 }
