@@ -52,6 +52,10 @@ class DiscardImportedBookUseCase @Inject constructor(private val repository: Lib
     }
 }
 
+class ReorderBookshelfUseCase @Inject constructor(private val repository: LibraryRepository) {
+    suspend operator fun invoke(bookIds: List<String>) = repository.reorderBookshelf(bookIds)
+}
+
 class LoadBookChaptersUseCase @Inject constructor(private val repository: LibraryRepository) {
     suspend operator fun invoke(bookId: String): AppResult<List<BookChapter>> =
         repository.loadChapters(bookId)

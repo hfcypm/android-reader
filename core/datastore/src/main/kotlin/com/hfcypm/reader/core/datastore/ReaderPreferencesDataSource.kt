@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import com.hfcypm.reader.core.model.ReaderProfile
 import com.hfcypm.reader.core.model.ReaderSettings
@@ -33,6 +34,9 @@ class ReaderPreferencesDataSource @Inject constructor(
             readerPageTheme = prefs[KEY_READER_PAGE_THEME]
                 ?.let { runCatching { ReaderPageTheme.valueOf(it) }.getOrNull() }
                 ?: ReaderPageTheme.PAPER,
+            readerPageMode = prefs[KEY_READER_PAGE_MODE]
+                ?.let { runCatching { ReaderPageMode.valueOf(it) }.getOrNull() }
+                ?: ReaderPageMode.SIMULATION,
         )
     }
 
@@ -65,6 +69,10 @@ class ReaderPreferencesDataSource @Inject constructor(
         store.edit { it[KEY_READER_PAGE_THEME] = theme.name }
     }
 
+    suspend fun setReaderPageMode(mode: ReaderPageMode) {
+        store.edit { it[KEY_READER_PAGE_MODE] = mode.name }
+    }
+
     private companion object {
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_NICKNAME = stringPreferencesKey("nickname")
@@ -72,5 +80,6 @@ class ReaderPreferencesDataSource @Inject constructor(
         val KEY_GOAL = intPreferencesKey("daily_goal")
         val KEY_READER_FONT_SIZE = intPreferencesKey("reader_font_size")
         val KEY_READER_PAGE_THEME = stringPreferencesKey("reader_page_theme")
+        val KEY_READER_PAGE_MODE = stringPreferencesKey("reader_page_mode")
     }
 }

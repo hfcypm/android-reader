@@ -25,6 +25,14 @@ class MainActivitySmokeTest {
 
                 activity.findViewById<BottomNavigationView>(R.id.bottomNav)
                     .selectedItemId = R.id.tab_mine
+                val bookshelfTag = MainTab.BOOKSHELF.route
+                activity.findViewById<BottomNavigationView>(R.id.bottomNav)
+                    .selectedItemId = R.id.tab_bookshelf
+                assertNotNull(activity.supportFragmentManager.findFragmentByTag(bookshelfTag))
+                assertTrue(activity.supportFragmentManager.findFragmentByTag(bookshelfTag)!!.isVisible)
+
+                activity.findViewById<BottomNavigationView>(R.id.bottomNav)
+                    .selectedItemId = R.id.tab_mine
                 assertNotNull(activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route))
                 assertTrue(activity.supportFragmentManager.findFragmentByTag(MainTab.MINE.route)!!.isVisible)
             }

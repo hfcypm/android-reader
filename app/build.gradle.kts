@@ -18,8 +18,8 @@ android {
 
     defaultConfig {
         applicationId = "com.hfcypm.reader"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -64,6 +64,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
     implementation(projects.feature.home)
+    implementation(projects.feature.bookshelf)
     implementation(projects.feature.mine)
 
     implementation(libs.androidx.core.ktx)

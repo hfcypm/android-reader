@@ -16,7 +16,10 @@ class FakeLibraryRepository(initial: List<Book> = emptyList()) : LibraryReposito
     var importResult: AppResult<Book>? = null
     val importProgress = mutableListOf<BookImportProgress>()
 
-    override fun observeBooks(): Flow<List<Book>> = books.map { list -> list.filter { it.isInBookshelf } }
+    override fun observeBooks(): Flow<List<Book>> = books.map { list ->
+        list.filter { it.isInBookshelf }
+            .sortedWith(compareBy<Book> { it.shelfOrder }.thenByDescending { it.importedAt })
+    }
     override fun observeBook(bookId: String): Flow<Book?> = books.map { list -> list.firstOrNull { it.id == bookId } }
 
     override suspend fun setFavorite(bookId: String, favorite: Boolean) {
@@ -34,11 +37,22 @@ class FakeLibraryRepository(initial: List<Book> = emptyList()) : LibraryReposito
     }
 
     override suspend fun addToBookshelf(bookId: String) {
-        books.value = books.value.map { if (it.id == bookId) it.copy(isInBookshelf = true) else it }
+        val nextOrder = books.value.filter { it.isInBookshelf && it.id != bookId }
+            .maxOfOrNull { it.shelfOrder }?.plus(1) ?: 0
+        books.value = books.value.map {
+            if (it.id == bookId) it.copy(isInBookshelf = true, shelfOrder = nextOrder) else it
+        }
     }
 
     override suspend fun removeFromBookshelf(bookId: String) {
         books.value = books.value.map { if (it.id == bookId) it.copy(isInBookshelf = false) else it }
+    }
+
+    override suspend fun reorderBookshelf(bookIds: List<String>) {
+        val order = bookIds.withIndex().associate { it.value to it.index }
+        books.value = books.value.map { book ->
+            order[book.id]?.let { book.copy(shelfOrder = it) } ?: book
+        }
     }
 
     override suspend fun discardImport(bookId: String) {

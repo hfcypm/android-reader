@@ -13,6 +13,8 @@ import com.hfcypm.reader.core.model.MainTab
 import com.hfcypm.reader.core.model.ThemeMode
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigationrail.NavigationRailView
+import com.hfcypm.reader.feature.bookshelf.BookshelfFragment
+import com.hfcypm.reader.feature.home.BookDetailActivity
 import com.hfcypm.reader.feature.home.HomeFragment
 import com.hfcypm.reader.feature.mine.MineFragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -76,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         views.bottomNav?.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> showTab(MainTab.HOME)
+                R.id.tab_bookshelf -> showTab(MainTab.BOOKSHELF)
                 R.id.tab_mine -> showTab(MainTab.MINE)
                 else -> return@setOnItemSelectedListener false
             }
@@ -84,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         views.navigationRail?.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> showTab(MainTab.HOME)
+                R.id.tab_bookshelf -> showTab(MainTab.BOOKSHELF)
                 R.id.tab_mine -> showTab(MainTab.MINE)
                 else -> return@setOnItemSelectedListener false
             }
@@ -99,8 +103,14 @@ class MainActivity : AppCompatActivity() {
         val target = supportFragmentManager.findFragmentByTag(tab.route)
             ?: when (tab) {
                 MainTab.HOME -> HomeFragment()
+                MainTab.BOOKSHELF -> BookshelfFragment()
                 MainTab.MINE -> MineFragment()
             }
+        if (target is BookshelfFragment) {
+            target.onBookSelected = { bookId ->
+                startActivity(BookDetailActivity.createIntent(this, bookId))
+            }
+        }
         supportFragmentManager.beginTransaction().apply {
             MainTab.entries.forEach { entry ->
                 supportFragmentManager.findFragmentByTag(entry.route)?.let {
@@ -121,7 +131,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val MainTab.menuId: Int
-        get() = if (this == MainTab.HOME) R.id.tab_home else R.id.tab_mine
+        get() = when (this) {
+            MainTab.HOME -> R.id.tab_home
+            MainTab.BOOKSHELF -> R.id.tab_bookshelf
+            MainTab.MINE -> R.id.tab_mine
+        }
 
     private companion object {
         const val KEY_TAB = "selected_tab"

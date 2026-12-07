@@ -22,6 +22,7 @@ data class Book(
     val wordCount: Int = 0,
     val importedAt: Long = 0L,
     val lastReadChapter: Int = 0,
+    val shelfOrder: Int = 0,
 ) {
     val isFinished: Boolean get() = progress >= 100
     val isLocal: Boolean get() = localPath.isNotBlank()
@@ -47,6 +48,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 @Serializable
 enum class ReaderPageTheme { PAPER, GREEN, NIGHT }
 
+@Serializable
+enum class ReaderPageMode { SIMULATION, COVER, SLIDE, SCROLL, NONE }
+
 data class ReaderProfile(
     val nickname: String = "拾页人",
     val motto: String = "在书里，遇见更大的世界",
@@ -58,10 +62,12 @@ data class ReaderSettings(
     val dailyGoalMinutes: Int = 30,
     val readerFontSize: Int = 18,
     val readerPageTheme: ReaderPageTheme = ReaderPageTheme.PAPER,
+    val readerPageMode: ReaderPageMode = ReaderPageMode.SIMULATION,
 )
 
 enum class MainTab(val route: String) {
     HOME("home"),
+    BOOKSHELF("bookshelf"),
     MINE("mine"),
 }
 

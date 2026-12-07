@@ -11,10 +11,13 @@
         android:layout_width="88dp"
         android:layout_height="match_parent"
         android:layout_marginVertical="24dp"
-        android:background="@drawable/bg_reader_pill"
-        app:elevation="0dp"
+        android:background="@drawable/bg_bottom_nav"
+        app:elevation="16dp"
+        app:itemActiveIndicatorStyle="@style/Widget.Reader.Navigation.ActiveIndicator"
         app:itemIconTint="@color/nav_item_tint"
         app:itemTextColor="@color/nav_item_tint"
+        app:itemTextAppearanceActive="@style/TextAppearance.Reader.Navigation.Active"
+        app:itemTextAppearanceInactive="@style/TextAppearance.Reader.Navigation"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/main_tabs" />
 

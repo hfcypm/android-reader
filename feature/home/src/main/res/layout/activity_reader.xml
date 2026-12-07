@@ -132,6 +132,12 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <com.hfcypm.reader.feature.home.PageTurnView
+        android:id="@+id/readerPager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/readerTopBar"
         android:layout_width="match_parent"
@@ -365,6 +371,41 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/readerPageModePanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/readerModeSimulation"
+                style="@style/Widget.Reader.PageMode"
+                android:text="@string/reader_mode_simulation" />
+
+            <TextView
+                android:id="@+id/readerModeCover"
+                style="@style/Widget.Reader.PageMode"
+                android:text="@string/reader_mode_cover" />
+
+            <TextView
+                android:id="@+id/readerModeSlide"
+                style="@style/Widget.Reader.PageMode"
+                android:text="@string/reader_mode_slide" />
+
+            <TextView
+                android:id="@+id/readerModeScroll"
+                style="@style/Widget.Reader.PageMode"
+                android:text="@string/reader_mode_scroll" />
+
+            <TextView
+                android:id="@+id/readerModeNone"
+                style="@style/Widget.Reader.PageMode"
+                android:text="@string/reader_mode_none" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -441,6 +482,31 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/reader_theme"
+                    android:textColor="@color/reader_page_text_paper"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/readerPageModeButton"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="21dp"
+                    android:layout_height="21dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_page_curl" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/reader_page_mode"
                     android:textColor="@color/reader_page_text_paper"
                     android:textSize="10sp" />
             </LinearLayout>
