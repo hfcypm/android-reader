@@ -17,6 +17,6 @@ android {
 
 
 // ViewBinding generation must finish before Kotlin reads the generated Java classes.
-tasks.named("compileDebugKotlin") {
+tasks.matching { it.name == "compileDebugKotlin" }.configureEach {
     dependsOn("dataBindingGenBaseClassesDebug")
 }
