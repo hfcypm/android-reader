@@ -18,6 +18,9 @@ import android.view.animation.PathInterpolator
 import com.hfcypm.reader.core.model.ReaderPageMode
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 
 class PageTurnView @JvmOverloads constructor(
@@ -42,9 +45,24 @@ class PageTurnView @JvmOverloads constructor(
     private var dragDirection = 0
     private var dragProgress = 0f
     private var dragging = false
+    private var boundaryDrag = false
+    private var gestureCandidate = false
+    private var gestureRejected = false
+    private var gestureEdge = 0
+    private var activePointerId = -1
     private var downX = 0f
     private var downY = 0f
     private var downTime = 0L
+    private var cornerAnchorX = 0f
+    private var cornerAnchorY = 0f
+    private var cornerX = 0f
+    private var cornerY = 0f
+    private var trackingCorner = false
+    private var animationCorner = false
+    private var animationCornerStartX = 0f
+    private var animationCornerStartY = 0f
+    private var animationCornerEndX = 0f
+    private var animationCornerEndY = 0f
     private var velocityTracker: VelocityTracker? = null
     private var animator: ValueAnimator? = null
     private val pageCurlRenderer = PageCurlRenderer(resources.displayMetrics.density)
@@ -52,6 +70,7 @@ class PageTurnView @JvmOverloads constructor(
     var onCenterTap: (() -> Unit)? = null
     var onPageChanged: ((Int) -> Unit)? = null
     var onRequestChapter: ((Int) -> Unit)? = null
+    var canRequestChapter: ((Int) -> Boolean)? = null
 
     init {
         isClickable = true
@@ -59,6 +78,7 @@ class PageTurnView @JvmOverloads constructor(
     }
 
     fun setPages(newPages: List<ReaderPage>, startIndex: Int = 0) {
+        cancelAnimation()
         pages.clear()
         pages.addAll(newPages)
         currentPage = startIndex.coerceIn(0, pages.lastIndex.coerceAtLeast(0))
@@ -108,75 +128,109 @@ class PageTurnView @JvmOverloads constructor(
             canvas.drawBitmap(current, 0f, 0f, null)
             return
         }
-        if (dragDirection > 0) {
-            val next = bitmapFor(currentPage + 1)
-            if (next == null) {
-                canvas.drawBitmap(current, 0f, 0f, null)
-                return
+        val targetIndex = currentPage + dragDirection
+        if (!hasPage(targetIndex)) {
+            canvas.drawBitmap(current, 0f, 0f, null)
+            drawBoundaryDamping(canvas)
+            return
+        }
+        val target = bitmapFor(targetIndex) ?: return
+        when (pageMode) {
+            ReaderPageMode.SIMULATION -> if (dragDirection > 0) {
+                drawSimulationNext(canvas, current, target, dragProgress)
+            } else {
+                drawSimulationPrevious(canvas, current, target, dragProgress)
             }
-            when (pageMode) {
-                ReaderPageMode.SIMULATION -> drawSimulationNext(canvas, current, next, dragProgress)
-                ReaderPageMode.COVER -> drawCoverNext(canvas, current, next, dragProgress)
-                ReaderPageMode.SLIDE -> drawSlideNext(canvas, current, next, dragProgress)
-                ReaderPageMode.NONE, ReaderPageMode.SCROLL -> canvas.drawBitmap(current, 0f, 0f, null)
+            ReaderPageMode.COVER -> if (dragDirection > 0) {
+                drawCoverNext(canvas, current, target, dragProgress)
+            } else {
+                drawCoverPrevious(canvas, current, target, dragProgress)
             }
-        } else {
-            val previous = bitmapFor(currentPage - 1)
-            if (previous == null) {
-                canvas.drawBitmap(current, 0f, 0f, null)
-                return
+            ReaderPageMode.SLIDE -> if (dragDirection > 0) {
+                drawSlideNext(canvas, current, target, dragProgress)
+            } else {
+                drawSlidePrevious(canvas, current, target, dragProgress)
             }
-            when (pageMode) {
-                ReaderPageMode.SIMULATION -> drawSimulationPrevious(canvas, current, previous, dragProgress)
-                ReaderPageMode.COVER -> drawCoverPrevious(canvas, current, previous, dragProgress)
-                ReaderPageMode.SLIDE -> drawSlidePrevious(canvas, current, previous, dragProgress)
-                ReaderPageMode.NONE, ReaderPageMode.SCROLL -> canvas.drawBitmap(current, 0f, 0f, null)
-            }
+            ReaderPageMode.NONE, ReaderPageMode.SCROLL -> canvas.drawBitmap(current, 0f, 0f, null)
         }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (pages.isEmpty()) return false
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            velocityTracker?.recycle()
-            velocityTracker = VelocityTracker.obtain()
-            downX = event.x
-            downY = event.y
-            downTime = event.eventTime
-            dragging = false
-            parent?.requestDisallowInterceptTouchEvent(true)
-        }
-        velocityTracker?.addMovement(event)
+        if (isAnimating()) return true
         when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                velocityTracker?.recycle()
+                velocityTracker = VelocityTracker.obtain()
+                activePointerId = event.getPointerId(0)
+                downX = event.x
+                downY = event.y
+                downTime = event.eventTime
+                dragging = false
+                dragDirection = 0
+                dragProgress = 0f
+                boundaryDrag = false
+                gestureRejected = false
+                gestureEdge = when {
+                    downX <= width * EDGE_GESTURE_FRACTION -> -1
+                    downX >= width * (1f - EDGE_GESTURE_FRACTION) -> 1
+                    else -> 0
+                }
+                gestureCandidate = gestureEdge != 0 &&
+                    pageMode != ReaderPageMode.NONE &&
+                    pageMode != ReaderPageMode.SCROLL
+                cornerAnchorX = downX
+                cornerAnchorY = downY
+                cornerX = downX
+                cornerY = downY
+                trackingCorner = false
+                // Let buttons above the pager keep receiving their own touches. Interception is
+                // only blocked once a horizontal page-turn gesture has actually been recognized.
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
             MotionEvent.ACTION_MOVE -> {
-                if (pageMode != ReaderPageMode.NONE && pageMode != ReaderPageMode.SCROLL && !isAnimating()) {
-                    val dx = event.x - downX
-                    val dy = event.y - downY
-                    if (!dragging && abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f) {
-                        val direction = if (dx < 0) 1 else -1
-                        if (hasPage(currentPage + direction)) {
-                            dragging = true
-                            dragDirection = direction
-                            dragProgress = 0f
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                        }
+                if (event.findPointerIndex(activePointerId) < 0) return true
+                val dx = event.x - downX
+                val dy = event.y - downY
+                if (!dragging && gestureCandidate && !gestureRejected && !isAnimating()) {
+                    val horizontalIntent = abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f
+                    val edgeDirection = if (dx < 0f) 1 else -1
+                    when {
+                        horizontalIntent && gestureEdge == edgeDirection -> beginDrag(edgeDirection)
+                        horizontalIntent -> gestureRejected = true
+                        abs(dy) > touchSlop * 1.4f && abs(dy) > abs(dx) -> gestureRejected = true
                     }
-                    if (dragging) {
-                        val distance = if (dragDirection > 0) downX - event.x else event.x - downX
-                        dragProgress = (distance / width.coerceAtLeast(1)).coerceIn(0f, 1f)
-                        invalidate()
+                }
+                if (dragging) {
+                    updateDraggedCorner(event.x, event.y)
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(event.actionIndex) == activePointerId) {
+                    val nextIndex = if (event.actionIndex == 0) 1 else 0
+                    if (nextIndex < event.pointerCount) {
+                        activePointerId = event.getPointerId(nextIndex)
+                        downX = event.getX(nextIndex)
+                        downY = event.getY(nextIndex)
                     }
                 }
             }
             MotionEvent.ACTION_UP -> {
                 if (dragging) {
+                    updateDraggedCorner(event.x, event.y)
                     velocityTracker?.computeCurrentVelocity(1000)
                     val velocityX = velocityTracker?.xVelocity ?: 0f
-                    val fling = if (dragDirection > 0) velocityX < -minFlingVelocity else velocityX > minFlingVelocity
-                    settle(dragProgress > 0.22f || fling)
+                    val commit = !boundaryDrag && shouldCompleteTurn(
+                        direction = dragDirection,
+                        deltaX = event.x - downX,
+                        deltaY = event.y - downY,
+                        velocityX = velocityX,
+                    )
+                    settle(commit, abs(velocityX))
                 } else {
                     val travel = abs(event.x - downX) + abs(event.y - downY)
-                    if (travel < touchSlop * 2 && event.eventTime - downTime < 350) {
+                    if (!gestureRejected && travel < touchSlop * 2 && event.eventTime - downTime < 350) {
                         when {
                             event.x < width * 0.30f -> navigate(-1)
                             event.x > width * 0.70f -> navigate(1)
@@ -185,13 +239,14 @@ class PageTurnView @JvmOverloads constructor(
                         performClick()
                     }
                 }
-                parent?.requestDisallowInterceptTouchEvent(false)
+                finishTouch()
             }
             MotionEvent.ACTION_CANCEL -> {
-                if (dragging) settle(false)
-                parent?.requestDisallowInterceptTouchEvent(false)
+                if (dragging) settle(false, 0f)
+                finishTouch()
             }
         }
+        velocityTracker?.addMovement(event)
         return true
     }
 
@@ -200,10 +255,67 @@ class PageTurnView @JvmOverloads constructor(
         return true
     }
 
+    /**
+     * Distance and angle are both release criteria. A short, fast, mostly-horizontal fling also
+     * completes the turn, while a long diagonal drag is allowed once it is far enough around.
+     */
+    internal fun shouldCompleteTurn(
+        direction: Int,
+        deltaX: Float,
+        deltaY: Float,
+        velocityX: Float,
+    ): Boolean {
+        if (direction == 0) return false
+        val forwardDistance = -direction * deltaX
+        if (forwardDistance <= 0f) return false
+        val horizontal = forwardDistance / width.coerceAtLeast(1)
+        val travel = hypot(deltaX, deltaY) / width.coerceAtLeast(1)
+        val angleFromHorizontal = Math.toDegrees(
+            atan2(abs(deltaY), abs(deltaX).coerceAtLeast(0.001f)).toDouble(),
+        ).toFloat()
+        val directedVelocity = -direction * velocityX
+        val fling = directedVelocity >= max(minFlingVelocity.toFloat(), width * 0.5f)
+        val distanceAndAngle = horizontal >= 0.23f && angleFromHorizontal <= 58f
+        val decisiveDiagonal = travel >= 0.42f && angleFromHorizontal <= 66f
+        return fling || distanceAndAngle || decisiveDiagonal
+    }
+
+    private fun beginDrag(direction: Int) {
+        dragging = true
+        dragDirection = direction
+        boundaryDrag = !hasPage(currentPage + direction)
+        dragProgress = 0f
+        trackingCorner = true
+        parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    private fun updateDraggedCorner(x: Float, y: Float) {
+        cornerX = x.coerceIn(0f, width.toFloat())
+        cornerY = y.coerceIn(0f, height.toFloat())
+        val signedDistance = if (dragDirection > 0) cornerAnchorX - cornerX else cornerX - cornerAnchorX
+        val rawProgress = signedDistance / width.coerceAtLeast(1)
+        dragProgress = if (boundaryDrag) {
+            (rawProgress * 0.18f).coerceIn(0f, MAX_BOUNDARY_PROGRESS)
+        } else {
+            rawProgress.coerceIn(0f, 1f)
+        }
+    }
+
+    private fun finishTouch() {
+        gestureCandidate = false
+        gestureRejected = false
+        gestureEdge = 0
+        activePointerId = -1
+        parent?.requestDisallowInterceptTouchEvent(false)
+        velocityTracker?.recycle()
+        velocityTracker = null
+    }
+
     private fun navigate(direction: Int) {
         if (isAnimating()) return
         if (!hasPage(currentPage + direction)) {
-            onRequestChapter?.invoke(direction)
+            val canRequest = canRequestChapter?.invoke(direction) ?: true
+            if (canRequest) onRequestChapter?.invoke(direction)
             return
         }
         if (pageMode == ReaderPageMode.NONE) {
@@ -212,28 +324,73 @@ class PageTurnView @JvmOverloads constructor(
             invalidate()
             return
         }
-        animateTurn(direction, 0f, 1f) { completeTurn(direction) }
+        dragDirection = direction
+        animateTurn(direction, 0f, 1f, releaseVelocity = 0f) { completeTurn(direction) }
     }
 
-    private fun settle(commit: Boolean) {
+    private fun settle(commit: Boolean, releaseVelocity: Float) {
         val direction = dragDirection
-        if (commit && hasPage(currentPage + direction)) {
-            animateTurn(direction, dragProgress, 1f) { completeTurn(direction) }
+        if (commit && !boundaryDrag && hasPage(currentPage + direction)) {
+            val targetX = cornerAnchorX - direction * width * 2f
+            animateTurn(
+                direction = direction,
+                from = dragProgress,
+                to = 1f,
+                releaseVelocity = releaseVelocity,
+                cornerEndX = targetX,
+                cornerEndY = cornerAnchorY,
+            ) { completeTurn(direction) }
         } else {
-            animateTurn(direction, dragProgress, 0f) { resetDrag() }
+            animateTurn(
+                direction = direction,
+                from = dragProgress,
+                to = 0f,
+                releaseVelocity = releaseVelocity,
+                cornerEndX = cornerAnchorX,
+                cornerEndY = cornerAnchorY,
+            ) { resetDrag() }
         }
     }
 
-    private fun animateTurn(direction: Int, from: Float, to: Float, onEnd: () -> Unit) {
+    private fun animateTurn(
+        direction: Int,
+        from: Float,
+        to: Float,
+        releaseVelocity: Float,
+        cornerEndX: Float? = null,
+        cornerEndY: Float? = null,
+        onEnd: () -> Unit,
+    ) {
         cancelAnimation()
         dragDirection = direction
         dragging = true
         val completing = to > from
+        if (cornerEndX != null && cornerEndY != null) {
+            animationCorner = true
+            animationCornerStartX = cornerX
+            animationCornerStartY = cornerY
+            animationCornerEndX = cornerEndX
+            animationCornerEndY = cornerEndY
+            trackingCorner = true
+        } else {
+            animationCorner = false
+            trackingCorner = false
+        }
+        val travel = abs(to - from).coerceAtLeast(0.05f)
+        val pageWidth = width.coerceAtLeast(1)
+        val velocityAsFraction = releaseVelocity / pageWidth
+        val adaptiveDuration = if (releaseVelocity > 1f) {
+            (travel / velocityAsFraction.coerceAtLeast(0.45f) * 1000f).toLong()
+        } else {
+            0L
+        }
         animator = ValueAnimator.ofFloat(from, to).apply {
-            duration = if (completing) {
-                (410 * abs(to - from)).toLong().coerceIn(190L, 430L)
+            duration = if (adaptiveDuration > 0L) {
+                adaptiveDuration.coerceIn(if (completing) 150L else 130L, if (completing) 440L else 300L)
+            } else if (completing) {
+                (410 * travel).toLong().coerceIn(190L, 430L)
             } else {
-                (280 * abs(to - from)).toLong().coerceIn(150L, 300L)
+                (280 * travel).toLong().coerceIn(150L, 300L)
             }
             interpolator = if (completing) {
                 PathInterpolator(0.18f, 0f, 0.12f, 1f)
@@ -241,11 +398,17 @@ class PageTurnView @JvmOverloads constructor(
                 DecelerateInterpolator(1.35f)
             }
             addUpdateListener {
+                val fraction = it.animatedFraction
                 dragProgress = it.animatedValue as Float
+                if (animationCorner) {
+                    cornerX = animationCornerStartX + (animationCornerEndX - animationCornerStartX) * fraction
+                    cornerY = animationCornerStartY + (animationCornerEndY - animationCornerStartY) * fraction
+                }
                 postInvalidateOnAnimation()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
+                    animator = null
                     onEnd()
                 }
             })
@@ -263,6 +426,9 @@ class PageTurnView @JvmOverloads constructor(
         dragging = false
         dragDirection = 0
         dragProgress = 0f
+        boundaryDrag = false
+        trackingCorner = false
+        animationCorner = false
         invalidate()
     }
 
@@ -300,25 +466,70 @@ class PageTurnView @JvmOverloads constructor(
     }
 
     private fun drawSimulationNext(canvas: Canvas, current: Bitmap, next: Bitmap, progress: Float) {
-        pageCurlRenderer.draw(
-            canvas = canvas,
-            destination = next,
-            turning = current,
-            progress = progress,
-            forward = true,
-            theme = pageTheme,
-        )
+        if (trackingCorner) {
+            pageCurlRenderer.drawCorner(
+                canvas = canvas,
+                destination = next,
+                turning = current,
+                anchorX = cornerAnchorX,
+                anchorY = cornerAnchorY,
+                cornerX = cornerX,
+                cornerY = cornerY,
+                theme = pageTheme,
+            )
+        } else {
+            pageCurlRenderer.draw(
+                canvas = canvas,
+                destination = next,
+                turning = current,
+                progress = progress,
+                forward = true,
+                theme = pageTheme,
+            )
+        }
     }
 
     private fun drawSimulationPrevious(canvas: Canvas, current: Bitmap, previous: Bitmap, progress: Float) {
-        pageCurlRenderer.draw(
-            canvas = canvas,
-            destination = previous,
-            turning = current,
-            progress = progress,
-            forward = false,
-            theme = pageTheme,
-        )
+        if (trackingCorner) {
+            pageCurlRenderer.drawCorner(
+                canvas = canvas,
+                destination = previous,
+                turning = current,
+                anchorX = cornerAnchorX,
+                anchorY = cornerAnchorY,
+                cornerX = cornerX,
+                cornerY = cornerY,
+                theme = pageTheme,
+            )
+        } else {
+            pageCurlRenderer.draw(
+                canvas = canvas,
+                destination = previous,
+                turning = current,
+                progress = progress,
+                forward = false,
+                theme = pageTheme,
+            )
+        }
+    }
+
+    private fun drawBoundaryDamping(canvas: Canvas) {
+        if (dragProgress <= 0f || width <= 0) return
+        val fromRight = dragDirection > 0
+        val reach = width * 0.10f
+        val edge = if (fromRight) width.toFloat() else 0f
+        val start = if (fromRight) edge - reach else edge
+        val end = if (fromRight) edge else edge + reach
+        val alpha = (44 * (dragProgress / MAX_BOUNDARY_PROGRESS).coerceIn(0f, 1f)).toInt()
+        val colors = if (fromRight) {
+            intArrayOf(0x00000000, (alpha shl 24))
+        } else {
+            intArrayOf((alpha shl 24), 0x00000000)
+        }
+        val paint = Paint().apply {
+            shader = LinearGradient(start, 0f, end, 0f, colors, null, Shader.TileMode.CLAMP)
+        }
+        canvas.drawRect(start, 0f, end, height.toFloat(), paint)
     }
 
     private fun drawCoverNext(canvas: Canvas, current: Bitmap, next: Bitmap, progress: Float) {
@@ -375,5 +586,10 @@ class PageTurnView @JvmOverloads constructor(
             shader = LinearGradient(start, 0f, end, 0f, colors, null, Shader.TileMode.CLAMP)
         }
         canvas.drawRect(start.coerceAtLeast(0f), 0f, end.coerceAtMost(width.toFloat()), height.toFloat(), paint)
+    }
+
+    private companion object {
+        const val EDGE_GESTURE_FRACTION = 0.30f
+        const val MAX_BOUNDARY_PROGRESS = 0.085f
     }
 }

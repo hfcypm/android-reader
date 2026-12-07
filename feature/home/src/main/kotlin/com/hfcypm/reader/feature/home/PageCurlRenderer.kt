@@ -4,54 +4,60 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
+/** Geometry of the lifted paper corner while a finger is turning the page. */
+internal data class PageCurlCorner(
+    val anchorX: Float,
+    val anchorY: Float,
+    val currentX: Float,
+    val currentY: Float,
+) {
+    val isResting: Boolean
+        get() = abs(currentX - anchorX) < 0.5f && abs(currentY - anchorY) < 0.5f
+}
+
 /**
- * Draws a page as a curved sheet rather than a flat translated bitmap.
+ * A single-sheet page curl driven by the lifted corner.
  *
- * The turning half of the page is wrapped around a soft cylinder. A dense mesh supplies the
- * curvature, mirrored paper back, directional lighting and a shallow arc at the top/bottom edges.
- * All shading stays in the original paper palette so the effect works with paper, eye-care and
- * night themes.
+ * The fold line is the perpendicular bisector between the corner and its current position. The
+ * part of the sheet beyond that line is wrapped around a soft cylinder while the rest stays flat.
+ * The lifted sheet is drawn as a separate mesh pass so its back always overlays the stationary
+ * paper, including for top-left and bottom-left reverse turns.
  */
 internal class PageCurlRenderer(private val density: Float) {
-    private val meshColumns = 52
-    private val meshRows = 16
+    private val meshColumns = 48
+    private val meshRows = 32
     private val vertexCount = (meshColumns + 1) * (meshRows + 1)
     private val vertices = FloatArray(vertexCount * 2)
     private val colors = IntArray(vertexCount)
 
-    private val meshPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val meshPaint = Paint(
+        Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG,
+    )
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val silhouettePath = Path()
     private val foldPath = Path()
-    private val rimPath = Path()
-    private val mirrorMatrix = Matrix()
 
-    private var mirroredSource: Bitmap? = null
-    private var mirroredBitmap: Bitmap? = null
+    fun clear() = Unit
 
-    fun clear() {
-        mirroredBitmap?.recycle()
-        mirroredBitmap = null
-        mirroredSource = null
-    }
-
+    /** Convenience entry point used by previews/tests; interaction uses [drawCorner]. */
     fun draw(
         canvas: Canvas,
         destination: Bitmap,
@@ -60,120 +66,135 @@ internal class PageCurlRenderer(private val density: Float) {
         forward: Boolean,
         theme: ReaderPageTheme,
     ) {
-        val p = progress.coerceIn(0f, 1f)
-        when {
-            p <= 0.001f -> {
-                canvas.drawBitmap(turning, 0f, 0f, null)
-                return
-            }
-            p >= 0.999f -> {
-                canvas.drawBitmap(destination, 0f, 0f, null)
-                return
-            }
-        }
-
-        canvas.drawBitmap(destination, 0f, 0f, null)
         val width = canvas.width.toFloat()
         val height = canvas.height.toFloat()
-        val curlPresence = sin(PI * p).toFloat()
-        val curlExtent = min(width * 0.28f, 132f * density) * curlPresence
-        // Keep the projected sheet + revealed page proportional to the gesture: the fold moves
-        // underneath the lifted flap instead of leaving a dead zone at the start of the drag.
-        val fold = width * (1f - p) - curlExtent
-        val bow = 7f * density * curlPresence
-        val tilt = 4f * density * curlPresence
-
-        drawDestinationShadow(canvas, width, height, fold, curlExtent, bow, tilt, forward)
-        drawTurningSheet(
+        val anchorX = if (forward) width else 0f
+        val cornerX = anchorX + if (forward) -2f * width * progress else 2f * width * progress
+        drawCorner(
             canvas = canvas,
-            bitmap = if (forward) turning else mirrored(turning),
-            width = width,
-            height = height,
-            progress = p,
-            fold = fold,
-            curlExtent = curlExtent,
-            bow = bow,
-            tilt = tilt,
-            forward = forward,
+            destination = destination,
+            turning = turning,
+            anchorX = anchorX,
+            anchorY = height,
+            cornerX = cornerX,
+            cornerY = height,
             theme = theme,
         )
-        drawPaperEdges(canvas, width, height, fold, curlExtent, bow, tilt, forward, theme)
     }
 
-    private fun mirrored(source: Bitmap): Bitmap {
-        mirroredBitmap?.let { cached ->
-            if (mirroredSource === source && !cached.isRecycled) return cached
+    fun drawCorner(
+        canvas: Canvas,
+        destination: Bitmap,
+        turning: Bitmap,
+        anchorX: Float,
+        anchorY: Float,
+        cornerX: Float,
+        cornerY: Float,
+        theme: ReaderPageTheme,
+    ) {
+        val dx = cornerX - anchorX
+        val dy = cornerY - anchorY
+        val foldLength = hypot(dx, dy)
+        if (foldLength < 0.75f) {
+            canvas.drawBitmap(turning, 0f, 0f, null)
+            return
         }
-        clear()
-        mirrorMatrix.reset()
-        mirrorMatrix.setScale(-1f, 1f, source.width * 0.5f, source.height * 0.5f)
-        return Bitmap.createBitmap(
-            source,
-            0,
-            0,
-            source.width,
-            source.height,
-            mirrorMatrix,
-            true,
-        ).also {
-            mirroredSource = source
-            mirroredBitmap = it
-        }
+
+        val width = canvas.width.toFloat()
+        val height = canvas.height.toFloat()
+        val normalX = dx / foldLength
+        val normalY = dy / foldLength
+        val midX = anchorX + dx * 0.5f
+        val midY = anchorY + dy * 0.5f
+        val radius = foldLength * 0.5f
+        val curlPresence = (foldLength / (width * 0.6f)).coerceIn(0f, 1f)
+
+        canvas.drawBitmap(destination, 0f, 0f, null)
+        drawFoldShadow(canvas, width, height, midX, midY, normalX, normalY, curlPresence)
+        drawSheetPass(
+            canvas = canvas,
+            bitmap = turning,
+            width = width,
+            height = height,
+            midX = midX,
+            midY = midY,
+            normalX = normalX,
+            normalY = normalY,
+            radius = radius,
+            curlPresence = curlPresence,
+            flapPass = false,
+            theme = theme,
+        )
+        drawSheetPass(
+            canvas = canvas,
+            bitmap = turning,
+            width = width,
+            height = height,
+            midX = midX,
+            midY = midY,
+            normalX = normalX,
+            normalY = normalY,
+            radius = radius,
+            curlPresence = curlPresence,
+            flapPass = true,
+            theme = theme,
+        )
+        drawFoldLine(canvas, width, height, midX, midY, normalX, normalY, theme)
     }
 
-    private fun drawTurningSheet(
+    private fun drawSheetPass(
         canvas: Canvas,
         bitmap: Bitmap,
         width: Float,
         height: Float,
-        progress: Float,
-        fold: Float,
-        curlExtent: Float,
-        bow: Float,
-        tilt: Float,
-        forward: Boolean,
+        midX: Float,
+        midY: Float,
+        normalX: Float,
+        normalY: Float,
+        radius: Float,
+        curlPresence: Float,
+        flapPass: Boolean,
         theme: ReaderPageTheme,
     ) {
-        val curlPresence = sin(PI * progress).toFloat()
-        val curlSpan = (width - fold).coerceAtLeast(1f)
-        val shadowWidth = 34f * density
+        val shadowWidth = 36f * density
         var vertex = 0
         for (row in 0..meshRows) {
             val y = height * row / meshRows
-            val verticalCurve = sin(PI * y / height).toFloat()
-            val foldAtY = fold + bow * verticalCurve + tilt * (y / height - 0.5f)
-            val extentAtY = curlExtent * (0.94f + 0.06f * verticalCurve)
             for (column in 0..meshColumns) {
-                // The bitmap's implicit source grid is uniform. For a reverse turn it is sampled
-                // through a mirrored copy, while the destination folds from the opposite edge.
-                val spineDistance = width * column / meshColumns
-                val destinationDistance: Float
+                val x = width * column / meshColumns
+                val signedDistance = (x - midX) * normalX + (y - midY) * normalY
+                val onTurningSide = signedDistance < 0f
+                val destinationX: Float
                 val destinationY: Float
                 val color: Int
-                if (spineDistance <= foldAtY) {
-                    destinationDistance = spineDistance
+                if (!flapPass && !onTurningSide) {
+                    destinationX = x
                     destinationY = y
-                    val distanceFromFold = (foldAtY - spineDistance).coerceAtLeast(0f)
-                    val localShadow = (1f - distanceFromFold / shadowWidth).coerceIn(0f, 1f)
-                    val shade = 1f - 0.19f * localShadow * localShadow * curlPresence
-                    color = neutralShade(shade, theme, warm = false)
-                } else {
-                    val t = ((spineDistance - foldAtY) / curlSpan).coerceIn(0f, 1f)
-                    val theta = (PI * t).toFloat()
-                    val sinTheta = sin(theta)
-                    destinationDistance = foldAtY + extentAtY * sinTheta
-                    destinationY = y - 3.2f * density * curlPresence * sinTheta * verticalCurve
+                    val localShadow = exp(-signedDistance / shadowWidth) * curlPresence
+                    color = neutralShade(1f - 0.20f * localShadow, theme, warm = false)
+                } else if (flapPass && onTurningSide) {
+                    val distance = -signedDistance
+                    val foldX = x - signedDistance * normalX
+                    val foldY = y - signedDistance * normalY
+                    val theta = (distance / radius * (PI.toFloat() / 2f)).coerceAtMost(PI.toFloat())
+                    val offset = radius * sin(theta)
+                    destinationX = foldX + offset * normalX
+                    destinationY = foldY + offset * normalY
                     color = curlShade(theta, theme)
+                } else {
+                    // The inactive side of each pass collapses onto the fold line. This keeps the
+                    // lifted flap in a separate, correctly ordered mesh pass.
+                    destinationX = x - signedDistance * normalX
+                    destinationY = y - signedDistance * normalY
+                    color = Color.WHITE
                 }
-                val destinationX = if (forward) destinationDistance else width - destinationDistance
                 val offset = vertex * 2
-                vertices[offset] = destinationX.coerceIn(-2f, width + 2f)
-                vertices[offset + 1] = destinationY.coerceIn(-2f, height + 2f)
+                vertices[offset] = destinationX
+                vertices[offset + 1] = destinationY
                 colors[vertex] = color
                 vertex++
             }
         }
-
         canvas.drawBitmapMesh(
             bitmap,
             meshColumns,
@@ -186,14 +207,130 @@ internal class PageCurlRenderer(private val density: Float) {
         )
     }
 
-    private fun neutralShade(shade: Float, theme: ReaderPageTheme, warm: Boolean): Int {
-        val s = shade.coerceIn(0.4f, 1f)
-        return when {
-            theme == ReaderPageTheme.NIGHT -> {
-                val channel = (255 * s).toInt()
-                Color.rgb(channel, channel, channel)
+    private fun drawFoldShadow(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        midX: Float,
+        midY: Float,
+        normalX: Float,
+        normalY: Float,
+        presence: Float,
+    ) {
+        val diagonal = hypot(width, height)
+        val reach = 56f * density
+        canvas.save()
+        canvas.translate(midX, midY)
+        canvas.rotate(Math.toDegrees(atan2(normalY, normalX).toDouble()).toFloat())
+        shadowPaint.shader = LinearGradient(
+            0f,
+            0f,
+            reach,
+            0f,
+            intArrayOf(0x44000000, 0x00000000),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        shadowPaint.alpha = (255 * (0.45f + 0.55f * presence)).toInt().coerceIn(0, 255)
+        // The lifted sheet is on the negative local-X side of the crease. Its shadow falls on the
+        // still-flat destination paper on the positive side.
+        canvas.drawRect(0f, -diagonal, reach, diagonal, shadowPaint)
+        shadowPaint.alpha = 255
+        shadowPaint.shader = null
+        canvas.restore()
+    }
+
+    private fun drawFoldLine(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        midX: Float,
+        midY: Float,
+        normalX: Float,
+        normalY: Float,
+        theme: ReaderPageTheme,
+    ) {
+        val tangentX = -normalY
+        val tangentY = normalX
+        val endpoints = foldEndpoints(width, height, midX, midY, tangentX, tangentY) ?: return
+        foldPath.reset()
+        foldPath.moveTo(endpoints[0], endpoints[1])
+        foldPath.lineTo(endpoints[2], endpoints[3])
+        edgePaint.strokeWidth = 0.9f * density
+        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x66000000 else 0x42000000
+        canvas.drawPath(foldPath, edgePaint)
+        edgePaint.strokeWidth = 0.55f * density
+        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x30FFFFFF else 0x68FFFFFF
+        canvas.drawPath(foldPath, edgePaint)
+    }
+
+    private fun foldEndpoints(
+        width: Float,
+        height: Float,
+        midX: Float,
+        midY: Float,
+        directionX: Float,
+        directionY: Float,
+    ): FloatArray? {
+        val points = FloatArray(8)
+        var count = 0
+        if (abs(directionX) > 0.0001f) {
+            val tLeft = (0f - midX) / directionX
+            val yLeft = midY + tLeft * directionY
+            if (yLeft in 0f..height) {
+                points[count++] = 0f
+                points[count++] = yLeft
             }
-            warm -> Color.rgb(
+            val tRight = (width - midX) / directionX
+            val yRight = midY + tRight * directionY
+            if (yRight in 0f..height) {
+                points[count++] = width
+                points[count++] = yRight
+            }
+        }
+        if (abs(directionY) > 0.0001f) {
+            val tTop = (0f - midY) / directionY
+            val xTop = midX + tTop * directionX
+            if (xTop in 0f..width) {
+                points[count++] = xTop
+                points[count++] = 0f
+            }
+            val tBottom = (height - midY) / directionY
+            val xBottom = midX + tBottom * directionX
+            if (xBottom in 0f..width) {
+                points[count++] = xBottom
+                points[count++] = height
+            }
+        }
+        if (count < 4) return null
+        if (count == 4) return points.copyOf(4)
+        var bestDistance = -1f
+        var bestIndex = 0
+        var secondIndex = 2
+        for (i in 0 until count step 2) {
+            for (j in i + 2 until count step 2) {
+                val dx = points[i] - points[j]
+                val dy = points[i + 1] - points[j + 1]
+                val distance = dx * dx + dy * dy
+                if (distance > bestDistance) {
+                    bestDistance = distance
+                    bestIndex = i
+                    secondIndex = j
+                }
+            }
+        }
+        return floatArrayOf(
+            points[bestIndex],
+            points[bestIndex + 1],
+            points[secondIndex],
+            points[secondIndex + 1],
+        )
+    }
+
+    private fun neutralShade(shade: Float, theme: ReaderPageTheme, warm: Boolean): Int {
+        val s = shade.coerceIn(0.35f, 1f)
+        return when {
+            warm && theme != ReaderPageTheme.NIGHT -> Color.rgb(
                 (255 * s).toInt(),
                 (247 * s).toInt(),
                 (232 * s).toInt(),
@@ -206,132 +343,13 @@ internal class PageCurlRenderer(private val density: Float) {
     }
 
     private fun curlShade(theta: Float, theme: ReaderPageTheme): Int {
-        val normalX = sin(theta)
         val normalZ = cos(theta)
-        val diffuse = max(0f, normalX * 0.46f + normalZ * 0.86f)
+        val normalAlongFold = sin(theta)
+        val diffuse = max(0f, normalZ * 0.88f + normalAlongFold * 0.34f)
         val specular = (1f - abs(theta - 0.82f) / 0.34f).coerceIn(0f, 1f) * 0.055f
         val backside = theta > PI.toFloat() / 2f
-        var shade = 0.64f + 0.36f * diffuse + specular
+        var shade = 0.62f + 0.38f * diffuse + specular
         if (backside) shade *= if (theme == ReaderPageTheme.NIGHT) 0.80f else 0.88f
         return neutralShade(shade, theme, warm = backside && theme != ReaderPageTheme.NIGHT)
     }
-
-    private fun drawDestinationShadow(
-        canvas: Canvas,
-        width: Float,
-        height: Float,
-        fold: Float,
-        extent: Float,
-        bow: Float,
-        tilt: Float,
-        forward: Boolean,
-    ) {
-        val revealSign = if (forward) 1f else -1f
-        val middleY = height * 0.5f
-        val foldMiddle = fold + tilt * (middleY / height - 0.5f)
-        val nearFold = screenX(foldMiddle, width, forward)
-        val shadowReach = 64f * density
-
-        shadowPaint.shader = LinearGradient(
-            nearFold,
-            0f,
-            nearFold + revealSign * shadowReach,
-            0f,
-            intArrayOf(0x38000000, 0x14000000, 0x00000000),
-            floatArrayOf(0f, 0.42f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        val left = min(nearFold, nearFold + revealSign * shadowReach)
-        val right = max(nearFold, nearFold + revealSign * shadowReach)
-        canvas.drawRect(left, 0f, right, height, shadowPaint)
-        shadowPaint.shader = null
-
-        if (extent <= 0.5f) return
-        buildSilhouette(silhouettePath, width, height, fold, extent, bow, tilt, forward, 7f * density)
-        val far = screenX(foldMiddle + extent, width, forward) + revealSign * 7f * density
-        shadowPaint.shader = LinearGradient(
-            nearFold + revealSign * 3f * density,
-            0f,
-            far + revealSign * 26f * density,
-            0f,
-            intArrayOf(0x46000000, 0x25000000, 0x00000000),
-            floatArrayOf(0f, 0.48f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawPath(silhouettePath, shadowPaint)
-        shadowPaint.shader = null
-    }
-
-    private fun drawPaperEdges(
-        canvas: Canvas,
-        width: Float,
-        height: Float,
-        fold: Float,
-        extent: Float,
-        bow: Float,
-        tilt: Float,
-        forward: Boolean,
-        theme: ReaderPageTheme,
-    ) {
-        foldPath.reset()
-        rimPath.reset()
-        val rows = 18
-        for (row in 0..rows) {
-            val y = height * row / rows
-            val curve = sin(PI * y / height).toFloat()
-            val foldAtY = fold + bow * curve + tilt * (y / height - 0.5f)
-            val foldX = screenX(foldAtY, width, forward)
-            val rimX = screenX(foldAtY + extent * (0.94f + 0.06f * curve), width, forward)
-            if (row == 0) {
-                foldPath.moveTo(foldX, y)
-                rimPath.moveTo(rimX, y)
-            } else {
-                foldPath.lineTo(foldX, y)
-                rimPath.lineTo(rimX, y)
-            }
-        }
-        edgePaint.strokeWidth = 0.85f * density
-        edgePaint.shader = null
-        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x52000000 else 0x38000000
-        canvas.drawPath(foldPath, edgePaint)
-
-        edgePaint.strokeWidth = 0.7f * density
-        edgePaint.color = if (theme == ReaderPageTheme.NIGHT) 0x30FFFFFF else 0x72FFFFFF
-        canvas.drawPath(rimPath, edgePaint)
-    }
-
-    private fun buildSilhouette(
-        path: Path,
-        width: Float,
-        height: Float,
-        fold: Float,
-        extent: Float,
-        bow: Float,
-        tilt: Float,
-        forward: Boolean,
-        offset: Float,
-    ) {
-        path.reset()
-        val revealSign = if (forward) 1f else -1f
-        val rows = 16
-        for (row in 0..rows) {
-            val y = height * row / rows
-            val curve = sin(PI * y / height).toFloat()
-            val foldAtY = fold + bow * curve + tilt * (y / height - 0.5f)
-            val right = foldAtY + extent * (0.94f + 0.06f * curve)
-            val x = screenX(right, width, forward) + revealSign * offset
-            if (row == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        for (row in rows downTo 0) {
-            val y = height * row / rows
-            val curve = sin(PI * y / height).toFloat()
-            val foldAtY = fold + bow * curve + tilt * (y / height - 0.5f)
-            val x = screenX(foldAtY, width, forward) + revealSign * offset
-            path.lineTo(x, y)
-        }
-        path.close()
-    }
-
-    private fun screenX(distanceFromSpine: Float, width: Float, forward: Boolean): Float =
-        if (forward) distanceFromSpine else width - distanceFromSpine
 }

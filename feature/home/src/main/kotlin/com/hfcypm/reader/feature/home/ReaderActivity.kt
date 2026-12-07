@@ -118,6 +118,10 @@ class ReaderActivity : AppCompatActivity() {
             latestScrollFraction = fraction
             viewModel.onPageFraction(viewModel.uiState.value.currentChapterIndex, fraction)
         }
+        views.pager.canRequestChapter = { direction ->
+            val state = viewModel.uiState.value
+            state.currentChapterIndex + direction in state.chapters.indices
+        }
         views.pager.onRequestChapter = { direction ->
             hasUserNavigated = true
             pendingStartPosition = if (direction < 0) StartPosition.LAST else StartPosition.FIRST
