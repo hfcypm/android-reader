@@ -465,10 +465,22 @@ class ReaderActivity : AppCompatActivity() {
         views.bottomProgress.alpha = 0.45f
         val sliderAccent = ColorStateList.valueOf(accent)
         val sliderHalo = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 32))
+        val sliderTrack = ColorStateList.valueOf(
+            if (theme == ReaderPageTheme.NIGHT) Color.argb(26, 255, 255, 255)
+            else Color.argb(16, 0, 0, 0),
+        )
         listOf(views.seekBar, views.fontSizeSlider).forEach { slider ->
             slider.trackActiveTintList = sliderAccent
+            slider.trackInactiveTintList = sliderTrack
             slider.thumbTintList = sliderAccent
             slider.haloTintList = sliderHalo
+        }
+        val controlFill = ColorStateList.valueOf(
+            if (theme == ReaderPageTheme.NIGHT) Color.argb(18, 255, 255, 255)
+            else Color.argb(10, 0, 0, 0),
+        )
+        listOf(views.previous, views.fontSmaller, views.fontLarger).forEach { control ->
+            ViewCompat.setBackgroundTintList(control, controlFill)
         }
         views.actionGroups.forEach { group ->
             for (index in 0 until group.childCount) {
