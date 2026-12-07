@@ -5,19 +5,19 @@
     android:layout_height="560dp"
     android:background="@drawable/bg_sheet_top"
     android:orientation="vertical"
-    android:paddingHorizontal="22dp"
+    android:paddingHorizontal="24dp"
     android:paddingTop="12dp">
 
     <View
         android:layout_width="36dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:background="@drawable/bg_continue_label" />
+        android:background="@drawable/bg_sheet_handle" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="20dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -32,8 +32,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/book_catalog"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textSize="21sp" />
 
             <TextView
                 android:id="@+id/chapterSheetCount"
@@ -59,8 +58,8 @@
         android:id="@+id/chapterList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="28dp" />
+        android:paddingBottom="32dp" />
 </LinearLayout>
