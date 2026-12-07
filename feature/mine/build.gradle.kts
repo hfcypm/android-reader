@@ -3,9 +3,5 @@ plugins {
 }
 
 android {
-    buildFeatures {
-        viewBinding = true
-    }
-
     namespace = "com.hfcypm.reader.feature.mine"
 }
