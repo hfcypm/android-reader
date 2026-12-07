@@ -1,0 +1,12 @@
+<resources>
+    <color name="reader_paper">#F6F4EC</color>
+    <color name="reader_surface">#FFFEF9</color>
+    <color name="reader_ink">#26332C</color>
+    <color name="reader_muted">#798178</color>
+    <color name="reader_green">#3F5D49</color>
+    <color name="reader_green_dark">#2D4635</color>
+    <color name="reader_sage">#DCE5D6</color>
+    <color name="reader_line">#E4E6DD</color>
+    <color name="reader_gold">#C29A58</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
