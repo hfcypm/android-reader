@@ -22,6 +22,7 @@ import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.model.BookFormats
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
+import com.hfcypm.reader.core.ui.ext.showEmptyState
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -49,8 +50,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         adapter = BookAdapter(::showBookDetail, viewModel::toggleFavorite)
         views.bookList.adapter = adapter
         views.bookList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        views.bookList.setHasFixedSize(true)
 
+        views.emptyBooksAction.setOnClickListener {
+            if (viewModel.uiState.value.selectedCategory != "全部") viewModel.selectCategory("全部")
+            else onImportEntryClicked()
+        }
         views.importAction.setOnClickListener { onImportEntryClicked() }
         views.importTopButton.setOnClickListener { onImportEntryClicked() }
         views.importCard.setOnClickListener {
@@ -74,13 +78,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 renderImportCard(state.import)
                 renderImportDialog(state.import)
                 views.bookCount.text = getString(DesignR.string.book_count, state.books.size)
-                views.emptyBooks.isVisible = state.books.isEmpty()
+                val filteredEmpty = state.selectedCategory != "全部"
+                views.emptyBooksText.setText(if (filteredEmpty) DesignR.string.empty_category else DesignR.string.shelf_empty)
+                views.emptyBooksAction.setText(if (filteredEmpty) DesignR.string.empty_show_all else DesignR.string.import_choose_file)
+                views.emptyBooks.showEmptyState(!state.isLoading && state.books.isEmpty())
+                views.booksLoading.isVisible = state.isLoading
                 views.bookList.isVisible = state.books.isNotEmpty()
             }
         }
     }
 
     override fun onDestroyView() {
+        // Destroying a view for a locale refresh must not discard an in-flight import.
+        importDialog?.setOnDismissListener(null)
         importDialog?.dismiss()
         importDialog = null
         importDialogViews = null
@@ -118,14 +128,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
             }
         }.getOrNull()
-        return name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty().ifBlank { "未命名书籍" }
+        return name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty().ifBlank { getString(DesignR.string.unnamed_book) }
     }
 
     private fun renderCategories(categories: List<String>, selected: String) {
         views.categoryContainer.removeAllViews()
         categories.forEach { category ->
             val chip = layoutInflater.inflate(R.layout.item_category, views.categoryContainer, false) as TextView
-            chip.text = category
+            chip.text = categoryLabel(requireContext(), category)
             chip.isSelected = category == selected
             chip.setOnClickListener { viewModel.selectCategory(category) }
             views.categoryContainer.addView(chip)
@@ -137,10 +147,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         if (book == null) return
         views.continueTitle.text = book.title
         views.continueAuthor.text = if (book.isLocal) "${book.author} · ${book.format}" else book.author
+        views.continueCover.background.mutate().setTint(book.coverColor.toInt())
+        views.continueCoverTitle.text = book.title
+        views.continueChapter.isVisible = book.progress > 0 && book.chapterCount > 0
+        if (views.continueChapter.isVisible) {
+            views.continueChapter.text = getString(
+                DesignR.string.continue_chapter, (book.lastReadChapter + 1).coerceIn(1, book.chapterCount),
+            )
+        }
+        views.continueReadAction.setText(if (book.progress > 0) DesignR.string.continue_reading else DesignR.string.book_start_reading)
         views.continueProgress.text = getString(DesignR.string.reading_progress, book.progress)
         views.continueProgressBar.progress = book.progress
-        views.continueCard.setOnClickListener { showBookDetail(book) }
+        views.continueReadAction.setOnClickListener {
+            startActivity(ReaderActivity.createIntent(requireContext(), book.id))
+        }
+        views.continueCover.setOnClickListener { showBookDetail(book) }
+        views.continueCover.isClickable = true
+        views.continueCover.isFocusable = true
+        views.continueCover.contentDescription = getString(DesignR.string.continue_cover_description, book.title)
     }
+
+    private fun importProgressMessage(message: String): String =
+        if (resources.configuration.locales[0].language == "en") getString(DesignR.string.import_wait) else message
 
     private fun renderImportCard(import: HomeImportState) {
         when (import.status) {
@@ -152,7 +180,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
             ImportStatus.IMPORTING -> {
                 views.importCardTitle.text = getString(DesignR.string.import_in_progress)
-                views.importCardSubtitle.text = import.message
+                views.importCardSubtitle.text = importProgressMessage(import.message)
                 views.importAction.setText(DesignR.string.import_in_progress)
                 views.importProgressGroup.isVisible = true
                 views.importProgressBar.progress = import.progress
@@ -189,7 +217,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 dialogViews.icon.setImageResource(DesignR.drawable.ic_file_text)
                 dialogViews.title.setText(DesignR.string.import_in_progress)
                 dialogViews.fileName.text = import.fileName
-                dialogViews.status.text = import.message
+                dialogViews.status.text = importProgressMessage(import.message)
                 dialogViews.progressGroup.isVisible = true
                 dialogViews.progress.progress = import.progress
                 dialogViews.percent.text = getString(DesignR.string.import_progress_percent, import.progress)
@@ -213,7 +241,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 dialogViews.previewAuthor.text = book.author
                 dialogViews.previewMeta.text = getString(
                     DesignR.string.import_word_chapter,
-                    formatWordCount(book.wordCount),
+                    formatWordCount(book.wordCount, requireContext()),
                     book.chapterCount,
                 ).let { "${book.format} · $it" }
                 dialogViews.secondary.isVisible = true
@@ -289,6 +317,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val bookList: RecyclerView = root.findViewById(R.id.bookList)
         val categoryContainer: LinearLayout = root.findViewById(R.id.categoryContainer)
         val continueCard: View = root.findViewById(R.id.continueCard)
+        val continueReadAction: TextView = root.findViewById(R.id.continueReadAction)
+        val continueChapter: TextView = root.findViewById(R.id.continueChapter)
+        val continueCover: View = root.findViewById(R.id.continueCover)
+        val continueCoverTitle: TextView = root.findViewById(R.id.continueCoverTitle)
         val continueTitle: TextView = root.findViewById(R.id.continueTitle)
         val continueAuthor: TextView = root.findViewById(R.id.continueAuthor)
         val continueProgress: TextView = root.findViewById(R.id.continueProgress)
@@ -302,7 +334,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val importProgressBar: LinearProgressIndicator = root.findViewById(R.id.importProgressBar)
         val importProgressText: TextView = root.findViewById(R.id.importProgressText)
         val bookCount: TextView = root.findViewById(R.id.bookCount)
-        val emptyBooks: TextView = root.findViewById(R.id.emptyBooks)
+        val booksLoading: View = root.findViewById(R.id.booksLoading)
+        val emptyBooks: View = root.findViewById(R.id.emptyBooks)
+        val emptyBooksText: TextView = root.findViewById(R.id.emptyBooksText)
+        val emptyBooksAction: TextView = root.findViewById(R.id.emptyBooksAction)
     }
 
     private class ImportDialogViews(root: View) {
@@ -330,6 +365,8 @@ class BookAdapter(
 ) : androidx.recyclerview.widget.ListAdapter<Book, BookAdapter.BookViewHolder>(Diff) {
     class BookViewHolder(root: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(root) {
         val favorite: ImageButton = root.findViewById(R.id.favorite)
+        var boundBookId: String? = null
+        var boundFavorite: Boolean = false
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = BookViewHolder(
@@ -347,14 +384,14 @@ class BookAdapter(
             formatBadge.isVisible = book.isLocal
             formatBadge.text = book.format
             itemView.findViewById<TextView>(R.id.bookMeta).text = if (book.isLocal) {
-                "${book.format} · ${formatWordCount(book.wordCount)}字"
+                "${book.format} · ${itemView.context.getString(DesignR.string.book_words, formatWordCount(book.wordCount, itemView.context))}"
             } else {
-                "★ ${book.rating}  ·  ${book.category}"
+                "★ ${book.rating}  ·  ${categoryLabel(itemView.context, book.category)}"
             }
-            favorite.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
-            favorite.contentDescription = itemView.context.getString(
-                if (book.isFavorite) DesignR.string.favorite_remove else DesignR.string.favorite_add,
-            )
+            val changed = boundBookId == book.id && boundFavorite != book.isFavorite
+            bindFavorite(favorite, book.isFavorite, animateChange = changed)
+            boundBookId = book.id
+            boundFavorite = book.isFavorite
             itemView.setOnClickListener { onClick(book) }
             favorite.setOnClickListener { onFavorite(book) }
         }

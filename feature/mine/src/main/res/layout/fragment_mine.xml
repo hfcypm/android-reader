@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mineScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/reader_paper"
+    android:background="@android:color/transparent"
     android:fillViewport="true"
-    android:paddingHorizontal="24dp">
+    android:paddingHorizontal="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,18 +34,20 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_reader_card"
+            android:padding="18dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/avatarInitial"
-                android:layout_width="68dp"
-                android:layout_height="68dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:background="@drawable/bg_avatar"
                 android:gravity="center"
-                android:textColor="@color/reader_sage"
-                android:textSize="28sp"
+                android:textColor="@color/white"
+                android:textSize="22sp"
                 android:textStyle="bold"
                 tools:text="拾" />
 
@@ -57,8 +60,10 @@
 
                 <TextView
                     android:id="@+id/profileName"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="20sp"
                     android:textStyle="bold"
@@ -69,6 +74,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="12sp"
                     tools:text="在书里，遇见更大的世界" />
@@ -76,18 +83,27 @@
 
             <ImageButton
                 android:id="@+id/editProfile"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/edit_profile"
-                android:padding="9dp"
+                android:padding="13dp"
                 android:src="@drawable/ic_edit" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/mine_reading_overview"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_reader_card"
             android:orientation="horizontal"
             android:paddingVertical="22dp">
@@ -121,7 +137,7 @@
                 android:layout_width="1dp"
                 android:layout_height="32dp"
                 android:layout_gravity="center_vertical"
-                android:background="@color/reader_line" />
+                android:background="?attr/readerLine" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -152,7 +168,7 @@
                 android:layout_width="1dp"
                 android:layout_height="32dp"
                 android:layout_gravity="center_vertical"
-                android:background="@color/reader_line" />
+                android:background="?attr/readerLine" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -195,68 +211,46 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_reader_card"
             android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/language" android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp" android:textStyle="bold" />
+            <com.hfcypm.reader.core.designsystem.view.SegmentedTabsView
+                android:id="@+id/segmentedLanguage" android:layout_width="match_parent"
+                android:layout_height="36dp" android:layout_marginTop="8dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="@string/theme"
+                android:textColor="?attr/colorOnSurface" android:textSize="14sp" android:textStyle="bold" />
+            <com.hfcypm.reader.core.designsystem.view.SegmentedTabsView
+                android:id="@+id/segmentedTheme" android:layout_width="match_parent"
+                android:layout_height="36dp" android:layout_marginTop="8dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="@string/skin"
+                android:textColor="?attr/colorOnSurface" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:text="@string/skin_summary"
+                android:textColor="?attr/colorOnSurfaceVariant" android:textSize="11sp" />
+            <LinearLayout android:id="@+id/containerSkinSwatches" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/mine_reading_habits"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_reader_card"
+            android:orientation="vertical"
             android:paddingHorizontal="18dp">
-
-            <LinearLayout
-                android:id="@+id/themeSetting"
-                android:layout_width="match_parent"
-                android:layout_height="78dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_sun" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:text="@string/theme_summary"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/themeValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp"
-                    tools:text="跟随系统" />
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="6dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_chevron" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/reader_line" />
 
             <LinearLayout
                 android:id="@+id/goalSetting"
@@ -315,6 +309,15 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/mine_about"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
         <LinearLayout
             android:id="@+id/aboutSetting"
             android:layout_width="match_parent"
@@ -357,7 +360,7 @@
             android:layout_marginTop="30dp"
             android:fontFamily="serif"
             android:gravity="center"
-            android:text="读书是一场安静的旅行"
+            android:text="@string/mine_quote"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="13sp" />
     </LinearLayout>

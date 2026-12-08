@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import com.hfcypm.reader.core.designsystem.theme.ReaderAppearance
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -64,6 +65,7 @@ class ReaderActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_reader)
         views = ReaderViews(findViewById(android.R.id.content))
@@ -88,16 +90,19 @@ class ReaderActivity : AppCompatActivity() {
             views.fontPanel.isVisible = !views.fontPanel.isVisible
             views.themePanel.isVisible = false
             views.pageModePanel.isVisible = false
+            updatePanelActions()
         }
         views.themeButton.setOnClickListener {
             views.themePanel.isVisible = !views.themePanel.isVisible
             views.fontPanel.isVisible = false
             views.pageModePanel.isVisible = false
+            updatePanelActions()
         }
         views.pageModeButton.setOnClickListener {
             views.pageModePanel.isVisible = !views.pageModePanel.isVisible
             views.fontPanel.isVisible = false
             views.themePanel.isVisible = false
+            updatePanelActions()
         }
         views.fontSmaller.setOnClickListener { viewModel.changeFontSize(-1) }
         views.fontLarger.setOnClickListener { viewModel.changeFontSize(1) }
@@ -132,6 +137,13 @@ class ReaderActivity : AppCompatActivity() {
             hasUserNavigated = true
             pendingStartPosition = if (direction < 0) StartPosition.LAST else StartPosition.FIRST
             if (direction > 0) viewModel.nextChapter() else viewModel.previousChapter()
+        }
+        // Match the paginated column on tablets instead of stretching lines edge to edge.
+        views.scroll.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
+            val padding = maxOf(32.dp, (right - left - 640.dp) / 2)
+            if (views.content.paddingLeft != padding || views.content.paddingRight != padding) {
+                views.content.updatePadding(left = padding, right = padding)
+            }
         }
         views.pager.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             if (renderedPageMode != null && renderedPageMode != ReaderPageMode.SCROLL) {
@@ -194,6 +206,7 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     private fun renderReader(state: ReaderUiState) {
+        bindReaderThemeChoices(views.themeChoices, state.pageTheme)
         if (state.pageTheme != renderedTheme) {
             applyPageTheme(state.pageTheme)
             renderedTheme = state.pageTheme
@@ -208,9 +221,6 @@ class ReaderActivity : AppCompatActivity() {
             renderedFontSize = state.fontSize
             if (state.pageMode != ReaderPageMode.SCROLL) pendingStartPosition = StartPosition.PRESERVE
         }
-        views.themePaper.alpha = if (state.pageTheme == ReaderPageTheme.PAPER) 1f else 0.45f
-        views.themeGreen.alpha = if (state.pageTheme == ReaderPageTheme.GREEN) 1f else 0.45f
-        views.themeNight.alpha = if (state.pageTheme == ReaderPageTheme.NIGHT) 1f else 0.45f
 
         if (state.pageMode != renderedPageMode) {
             renderedPageMode = state.pageMode
@@ -362,6 +372,7 @@ class ReaderActivity : AppCompatActivity() {
     private fun selectPageMode(mode: ReaderPageMode) {
         if (viewModel.uiState.value.pageMode == mode) {
             views.pageModePanel.isVisible = false
+            updatePanelActions()
             return
         }
         val wasScroll = viewModel.uiState.value.pageMode == ReaderPageMode.SCROLL
@@ -374,6 +385,7 @@ class ReaderActivity : AppCompatActivity() {
         pendingStartPosition = if (wasScroll) StartPosition.LATEST else StartPosition.PRESERVE
         viewModel.setPageMode(mode)
         views.pageModePanel.isVisible = false
+        updatePanelActions()
     }
 
     private fun updatePageModeButtons(mode: ReaderPageMode) {
@@ -394,7 +406,12 @@ class ReaderActivity : AppCompatActivity() {
         }
         views.pageModeButtons.forEach { (buttonMode, button) ->
             val selected = buttonMode == mode
+            button.isSelected = selected
+            ViewCompat.setStateDescription(button, getString(
+                if (selected) DesignR.string.reader_choice_selected else DesignR.string.reader_choice_unselected,
+            ))
             button.setTextColor(if (selected) accent else muted)
+            button.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
             button.alpha = if (selected) 1f else 0.78f
             ViewCompat.setBackgroundTintList(
                 button,
@@ -405,7 +422,7 @@ class ReaderActivity : AppCompatActivity() {
 
     private fun ReaderPageTheme.accentFor(@Suppress("UNUSED_PARAMETER") text: Int): Int = when (this) {
         ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_gold)
-        else -> getColor(DesignR.color.reader_green)
+        else -> Color.rgb(63, 93, 73)
     }
 
     private fun openSiblingChapter(direction: Int) {
@@ -438,7 +455,7 @@ class ReaderActivity : AppCompatActivity() {
         }
         val muted = if (theme == ReaderPageTheme.NIGHT) Color.rgb(151, 160, 150)
         else Color.rgb(133, 138, 131)
-        val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else getColor(DesignR.color.reader_green)
+        val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else Color.rgb(63, 93, 73)
         val chrome = when (theme) {
             ReaderPageTheme.PAPER -> Color.argb(242, 250, 249, 246)
             ReaderPageTheme.GREEN -> Color.argb(242, 238, 233, 221)
@@ -490,11 +507,52 @@ class ReaderActivity : AppCompatActivity() {
                 }
             }
         }
+        (views.themePanel as android.view.ViewGroup).let { panel ->
+            for (index in 0 until panel.childCount) {
+                val option = panel.getChildAt(index) as? android.view.ViewGroup ?: continue
+                val swatch = option.getChildAt(0)
+                (option.getChildAt(1) as? TextView)?.apply {
+                    setTextColor(if (swatch.isSelected) accent else muted)
+                    setTypeface(null, if (swatch.isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                }
+            }
+        }
+        views.fontSize.setTextColor(text)
+        views.fontSmaller.setTextColor(accent)
+        views.fontLarger.setTextColor(accent)
         views.pager.setPageTheme(theme)
+        updatePanelActions()
         updatePageModeButtons(viewModel.uiState.value.pageMode)
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = theme != ReaderPageTheme.NIGHT
         controller.isAppearanceLightNavigationBars = theme != ReaderPageTheme.NIGHT
+    }
+
+    /** Keep settings visible while the reader is choosing an option. */
+    private fun updatePanelActions() {
+        val theme = viewModel.uiState.value.pageTheme
+        val activeColor = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold)
+            else Color.rgb(63, 93, 73)
+        val idleColor = if (theme == ReaderPageTheme.NIGHT) Color.rgb(151, 160, 150)
+            else Color.rgb(133, 138, 131)
+        val active = mapOf(
+            views.fontButton to views.fontPanel.isVisible,
+            views.themeButton to views.themePanel.isVisible,
+            views.pageModeButton to views.pageModePanel.isVisible,
+        )
+        views.actionGroups.forEach { group ->
+            val selected = active[group] == true
+            group.isSelected = selected
+            val fill = if (selected) ColorUtils.setAlphaComponent(activeColor, 32) else Color.TRANSPARENT
+            ViewCompat.setBackgroundTintList(group, ColorStateList.valueOf(fill))
+            for (index in 0 until group.childCount) {
+                when (val child = group.getChildAt(index)) {
+                    is TextView -> child.setTextColor(if (selected) activeColor else idleColor)
+                    is ImageView -> child.imageTintList = ColorStateList.valueOf(if (selected) activeColor else idleColor)
+                }
+            }
+        }
+        if (active.values.any { it }) cancelScheduledChromeHide() else scheduleChromeHide()
     }
 
     override fun onUserInteraction() {
@@ -512,6 +570,7 @@ class ReaderActivity : AppCompatActivity() {
             views.fontPanel.isVisible = false
             views.themePanel.isVisible = false
             views.pageModePanel.isVisible = false
+            updatePanelActions()
             cancelScheduledChromeHide()
         } else {
             scheduleChromeHide()
@@ -522,7 +581,7 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     private fun scheduleChromeHide() {
-        if (!controlsVisible) return
+        if (!controlsVisible || views.fontPanel.isVisible || views.themePanel.isVisible || views.pageModePanel.isVisible) return
         chromeHandler.removeCallbacks(hideChrome)
         chromeHandler.postDelayed(hideChrome, CHROME_AUTO_HIDE_MS)
     }
@@ -559,8 +618,12 @@ class ReaderActivity : AppCompatActivity() {
             pendingStartPosition = StartPosition.FIRST
             viewModel.selectChapter(chapter.index)
             dialog.dismiss()
-        }.also { it.submitList(state.chapters) }
-        recycler.scrollToPosition(state.currentChapterIndex)
+        }.also { adapter ->
+            adapter.submitList(state.chapters) {
+                val position = state.chapters.indexOfFirst { it.index == state.currentChapterIndex }
+                if (position >= 0) recycler.scrollToPosition(position)
+            }
+        }
         sheet.findViewById<android.widget.ImageButton>(R.id.chapterSheetClose).setOnClickListener { dialog.dismiss() }
         dialog.setContentView(sheet)
         dialog.show()
@@ -610,9 +673,9 @@ class ReaderActivity : AppCompatActivity() {
         val fontSmaller: TextView = root.findViewById(R.id.readerFontSmaller)
         val fontLarger: TextView = root.findViewById(R.id.readerFontLarger)
         val fontSize: TextView = root.findViewById(R.id.readerFontSize)
-        val themePaper: android.view.View = root.findViewById(R.id.readerThemePaper)
-        val themeGreen: android.view.View = root.findViewById(R.id.readerThemeGreen)
-        val themeNight: android.view.View = root.findViewById(R.id.readerThemeNight)
+        val themePaper: TextView = root.findViewById(R.id.readerThemePaper)
+        val themeGreen: TextView = root.findViewById(R.id.readerThemeGreen)
+        val themeNight: TextView = root.findViewById(R.id.readerThemeNight)
         val modeSimulation: TextView = root.findViewById(R.id.readerModeSimulation)
         val modeCover: TextView = root.findViewById(R.id.readerModeCover)
         val modeSlide: TextView = root.findViewById(R.id.readerModeSlide)
@@ -623,6 +686,11 @@ class ReaderActivity : AppCompatActivity() {
         val loadingText: TextView = root.findViewById(R.id.readerLoadingText)
 
         val fontSizeSlider: Slider = root.findViewById(R.id.readerFontSizeSlider)
+        val themeChoices: Map<ReaderPageTheme, TextView> = mapOf(
+            ReaderPageTheme.PAPER to themePaper,
+            ReaderPageTheme.GREEN to themeGreen,
+            ReaderPageTheme.NIGHT to themeNight,
+        )
         val pageModeButtons: Map<ReaderPageMode, TextView> = mapOf(
             ReaderPageMode.SIMULATION to modeSimulation,
             ReaderPageMode.COVER to modeCover,

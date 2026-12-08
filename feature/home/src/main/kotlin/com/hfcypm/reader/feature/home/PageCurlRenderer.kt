@@ -6,14 +6,12 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.Shader
 import com.hfcypm.reader.core.model.ReaderPageTheme
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -48,9 +46,12 @@ internal class PageCurlRenderer(private val density: Float) {
     private val meshPaint = Paint(
         Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG,
     )
-    private val backdropPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
-    private val backdropRect = RectF()
-    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowReach = 54f * density
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // The cast shadow lies on the revealed page, not under the opaque flat sheet.
+        shader = LinearGradient(-shadowReach, 0f, 0f, 0f, 0x00000000, 0x50000000, Shader.TileMode.CLAMP)
+    }
+    private val intersectionPoints = FloatArray(8)
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -68,8 +69,6 @@ internal class PageCurlRenderer(private val density: Float) {
         progress: Float,
         forward: Boolean,
         theme: ReaderPageTheme,
-        destinationBackdrop: Bitmap? = null,
-        backdropBlur: Float = 0f,
     ) {
         val width = canvas.width.toFloat()
         val height = canvas.height.toFloat()
@@ -84,8 +83,6 @@ internal class PageCurlRenderer(private val density: Float) {
             cornerX = cornerX,
             cornerY = height,
             theme = theme,
-            destinationBackdrop = destinationBackdrop,
-            backdropBlur = backdropBlur,
         )
     }
 
@@ -98,8 +95,6 @@ internal class PageCurlRenderer(private val density: Float) {
         cornerX: Float,
         cornerY: Float,
         theme: ReaderPageTheme,
-        destinationBackdrop: Bitmap? = null,
-        backdropBlur: Float = 0f,
     ) {
         val dx = cornerX - anchorX
         val dy = cornerY - anchorY
@@ -119,11 +114,6 @@ internal class PageCurlRenderer(private val density: Float) {
         val curlPresence = (foldLength / (width * 0.6f)).coerceIn(0f, 1f)
 
         canvas.drawBitmap(destination, 0f, 0f, null)
-        if (destinationBackdrop != null && backdropBlur > 0.001f) {
-            backdropPaint.alpha = (backdropBlur.coerceIn(0f, 1f) * 255).toInt()
-            backdropRect.set(0f, 0f, width, height)
-            canvas.drawBitmap(destinationBackdrop, null, backdropRect, backdropPaint)
-        }
         drawFoldShadow(canvas, width, height, midX, midY, normalX, normalY, curlPresence)
         drawSheetPass(
             canvas = canvas,
@@ -184,7 +174,8 @@ internal class PageCurlRenderer(private val density: Float) {
                 if (!flapPass && !onTurningSide) {
                     destinationX = x
                     destinationY = y
-                    val localShadow = exp(-signedDistance / shadowWidth) * curlPresence
+                    val distanceRatio = signedDistance / shadowWidth
+                    val localShadow = (1f / (1f + distanceRatio + 0.48f * distanceRatio * distanceRatio)) * curlPresence
                     color = neutralShade(1f - 0.12f * localShadow, theme, warm = false)
                 } else if (flapPass && onTurningSide) {
                     val distance = -signedDistance
@@ -232,25 +223,12 @@ internal class PageCurlRenderer(private val density: Float) {
         presence: Float,
     ) {
         val diagonal = hypot(width, height)
-        val reach = 48f * density
         canvas.save()
         canvas.translate(midX, midY)
         canvas.rotate(Math.toDegrees(atan2(normalY, normalX).toDouble()).toFloat())
-        shadowPaint.shader = LinearGradient(
-            0f,
-            0f,
-            reach,
-            0f,
-            intArrayOf(0x2A000000, 0x00000000),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        shadowPaint.alpha = (255 * (0.32f + 0.42f * presence)).toInt().coerceIn(0, 255)
-        // The lifted sheet is on the negative local-X side of the crease. Its shadow falls on the
-        // still-flat destination paper on the positive side.
-        canvas.drawRect(0f, -diagonal, reach, diagonal, shadowPaint)
+        shadowPaint.alpha = (255 * (0.25f + 0.55f * presence)).toInt().coerceIn(0, 255)
+        canvas.drawRect(-shadowReach, -diagonal, 0f, diagonal, shadowPaint)
         shadowPaint.alpha = 255
-        shadowPaint.shader = null
         canvas.restore()
     }
 
@@ -286,7 +264,7 @@ internal class PageCurlRenderer(private val density: Float) {
         directionX: Float,
         directionY: Float,
     ): FloatArray? {
-        val points = FloatArray(8)
+        val points = intersectionPoints
         var count = 0
         if (abs(directionX) > 0.0001f) {
             val tLeft = (0f - midX) / directionX
@@ -361,9 +339,9 @@ internal class PageCurlRenderer(private val density: Float) {
         val normalAlongFold = sin(theta)
         val diffuse = max(0f, normalZ * 0.88f + normalAlongFold * 0.34f)
         val specular = (1f - abs(theta - 0.82f) / 0.34f).coerceIn(0f, 1f) * 0.035f
-        val backside = theta > PI.toFloat() / 2f
-        var shade = 0.70f + 0.30f * diffuse + specular
-        if (backside) shade *= if (theme == ReaderPageTheme.NIGHT) 0.86f else 0.93f
+        val backside = theta > 0.85f
+        var shade = 0.78f + 0.22f * diffuse + specular
+        if (backside) shade *= if (theme == ReaderPageTheme.NIGHT) 0.92f else 0.96f
         return neutralShade(shade, theme, warm = backside && theme != ReaderPageTheme.NIGHT)
     }
 }

@@ -4,65 +4,68 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/reader_paper"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
-    android:paddingHorizontal="18dp">
+    android:paddingHorizontal="16dp">
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="16dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.2"
+            android:text="@string/bookshelf_eyebrow"
+            android:textColor="?attr/readerAccent"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.2"
-                android:text="@string/bookshelf_eyebrow"
-                android:textColor="@color/reader_green"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="serif"
+                android:layout_weight="1"
+                android:fontFamily="sans"
                 android:text="@string/bookshelf_title"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="30sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/bookshelfSubtitle"
+                android:id="@+id/bookshelfEdit"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="12sp"
-                tools:text="6 本书 · 4 本在读 · 读完 1 本" />
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_bookshelf_edit_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="72dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/bookshelf_edit"
+                android:textColor="?attr/readerAccent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/bookshelfEdit"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_gravity="end|center_vertical"
-            android:background="@drawable/bg_bookshelf_edit_button"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:minWidth="72dp"
-            android:paddingHorizontal="16dp"
-            android:text="@string/bookshelf_edit"
-            android:textColor="@color/reader_green"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </FrameLayout>
+            android:id="@+id/bookshelfSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp"
+            tools:text="6 本书 · 4 本在读 · 读完 1 本" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/bookshelfHint"
@@ -75,10 +78,10 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="11dp"
         android:text="@string/bookshelf_hint"
-        android:textColor="@color/reader_green_dark"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="11sp"
         app:drawableStartCompat="@drawable/ic_bookshelf"
-        app:drawableTint="@color/reader_green" />
+        app:drawableTint="?attr/readerAccent" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -92,27 +95,36 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="124dp"
+            android:paddingBottom="180dp"
             android:scrollbars="none"
             tools:listitem="@layout/item_bookshelf_book" />
+
+        <ProgressBar
+            android:id="@+id/bookshelfLoading"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/loading_books"
+            android:indeterminateTint="?attr/readerAccent" />
 
         <LinearLayout
             android:id="@+id/bookshelfEmpty"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:background="@drawable/bg_reader_card"
             android:gravity="center"
             android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="28dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="68dp"
-                android:layout_height="68dp"
-                android:background="@drawable/bg_bookshelf_edit_button"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
                 android:contentDescription="@null"
-                android:padding="17dp"
-                android:src="@drawable/ic_bookshelf"
-                app:tint="@color/reader_green" />
+                android:src="@drawable/ic_empty_reading"
+                app:tint="?attr/readerAccent" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -131,33 +143,63 @@
                 android:text="@string/bookshelf_empty_hint"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/bookshelfEmptyAction"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_reader_primary_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="132dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/empty_go_home"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
+
+        <View
+            android:id="@+id/bookshelfSnackbarAnchor"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="@dimen/bookshelf_bottom_clearance"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:id="@+id/bookshelfDeleteZone"
             android:layout_width="match_parent"
-            android:layout_height="78dp"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
             android:layout_gravity="bottom"
-            android:layout_marginHorizontal="2dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="@dimen/bookshelf_bottom_clearance"
             android:background="@drawable/bg_bookshelf_delete_zone"
             android:elevation="14dp"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
             android:visibility="gone">
 
             <ImageView
                 android:id="@+id/bookshelfDeleteIcon"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_bookshelf_delete_icon"
                 android:contentDescription="@null"
+                android:padding="11dp"
                 android:src="@drawable/ic_delete"
-                app:tint="#B84C3D" />
+                app:tint="@color/bookshelf_delete_danger" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="11dp"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -165,7 +207,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/bookshelf_drop_to_delete"
-                    android:textColor="#B84C3D"
+                    android:textColor="@color/bookshelf_delete_danger"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -175,8 +217,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/bookshelf_delete_subtitle"
-                    android:textColor="#9E6155"
-                    android:textSize="10sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

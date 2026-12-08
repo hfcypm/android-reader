@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="148dp"
-    android:layout_height="252dp"
+    android:layout_height="wrap_content"
     android:layout_marginEnd="16dp"
     android:orientation="vertical">
 
@@ -14,27 +14,39 @@
         android:background="@drawable/bg_book_cover"
         android:elevation="3dp">
 
-        <TextView
-            android:id="@+id/coverTitle"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="18dp"
-            android:fontFamily="serif"
-            android:lineSpacingExtra="5dp"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            tools:text="夜晚的潜水艇" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="40dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="18dp">
 
-        <TextView
-            android:id="@+id/coverAuthor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_margin="18dp"
-            android:textColor="@color/reader_sage"
-            android:textSize="11sp"
-            tools:text="陈春成" />
+            <TextView
+                android:id="@+id/coverTitle"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans"
+                android:lineSpacingExtra="5dp"
+                android:maxLines="3"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="夜晚的潜水艇" />
+
+            <TextView
+                android:id="@+id/coverAuthor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/reader_white_70"
+                android:textSize="11sp"
+                tools:text="陈春成" />
+        </LinearLayout>
 
         <View
             android:layout_width="3dp"
@@ -58,36 +70,51 @@
             tools:text="EPUB" />
     </FrameLayout>
 
-    <ImageButton
-        android:id="@+id/favorite"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_gravity="end"
-        android:layout_marginTop="-17dp"
-        android:layout_marginEnd="4dp"
-        android:background="@drawable/bg_favorite_button"
-        android:contentDescription="@string/favorite_add"
-        android:padding="7dp"
-        android:src="@drawable/ic_heart" />
-
-    <TextView
-        android:id="@+id/bookTitle"
+    <LinearLayout
+        android:id="@+id/bookInfoRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        tools:text="夜晚的潜水艇" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/bookMeta"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="11sp"
-        tools:text="★ 8.9 · 小说" />
+        <LinearLayout
+            android:id="@+id/bookInfoText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/bookTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="夜晚的潜水艇" />
+
+            <TextView
+                android:id="@+id/bookMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="11sp"
+                tools:text="★ 8.9 · 小说" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/favorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_favorite_ripple"
+            android:contentDescription="@string/favorite_add"
+            android:padding="13dp"
+            android:src="@drawable/ic_heart" />
+    </LinearLayout>
 </LinearLayout>

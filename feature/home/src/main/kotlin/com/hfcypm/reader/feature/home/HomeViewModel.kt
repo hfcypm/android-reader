@@ -36,6 +36,7 @@ data class HomeImportState(
 }
 
 data class HomeUiState(
+    val isLoading: Boolean = true,
     val books: List<Book> = emptyList(),
     val categories: List<String> = listOf("全部", "小说", "散文", "社科"),
     val selectedCategory: String = "全部",
@@ -72,6 +73,7 @@ class HomeViewModel @Inject constructor(
             else -> books.filter { it.category == category }
         }
         HomeUiState(
+            isLoading = false,
             books = visible,
             categories = categories,
             selectedCategory = category,

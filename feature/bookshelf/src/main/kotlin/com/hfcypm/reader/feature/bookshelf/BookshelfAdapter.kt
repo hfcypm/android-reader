@@ -85,6 +85,7 @@ class BookshelfAdapter(
         private val format: TextView = root.findViewById(R.id.bookshelfFormat)
         private val title: TextView = root.findViewById(R.id.bookshelfTitle)
         private val author: TextView = root.findViewById(R.id.bookshelfAuthor)
+        private val chapter: TextView = root.findViewById(R.id.bookshelfChapter)
         private val progress: LinearProgressIndicator = root.findViewById(R.id.bookshelfProgress)
         private val progressText: TextView = root.findViewById(R.id.bookshelfProgressText)
         val deleteButton: ImageButton = root.findViewById(R.id.bookshelfDelete)
@@ -101,13 +102,19 @@ class BookshelfAdapter(
             format.text = book.format
             title.text = book.title
             author.text = book.author
-            progress.progress = book.progress
-            progressText.text = if (book.chapterCount > 0 && book.progress > 0) {
-                "${(book.lastReadChapter + 1).coerceAtMost(book.chapterCount)}/${book.chapterCount}"
-            } else {
-                "${book.progress}%"
+            val percent = book.progress.coerceIn(0, 100)
+            progress.progress = percent
+            progressText.text = itemView.context.getString(DesignR.string.reader_progress, percent)
+            chapter.text = when {
+                percent == 0 -> itemView.context.getString(DesignR.string.bookshelf_not_started)
+                book.chapterCount > 0 -> itemView.context.getString(
+                    DesignR.string.bookshelf_chapter_progress,
+                    (book.lastReadChapter + 1).coerceIn(1, book.chapterCount), book.chapterCount,
+                )
+                else -> itemView.context.getString(DesignR.string.bookshelf_chapter_unknown)
             }
             deleteButton.isVisible = editing
+            deleteButton.contentDescription = itemView.context.getString(DesignR.string.bookshelf_remove_named, book.title)
             deleteButton.setOnClickListener { onDelete(book) }
             itemView.setOnClickListener { onClick(book) }
         }

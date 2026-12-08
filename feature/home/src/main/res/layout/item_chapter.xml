@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="6dp"
-    android:background="@drawable/bg_chapter_item"
+    android:background="@drawable/bg_chapter_selected"
     android:gravity="center_vertical"
     android:minHeight="64dp"
     android:orientation="horizontal"
@@ -17,7 +17,7 @@
         android:layout_height="34dp"
         android:background="@drawable/bg_reader_pill"
         android:gravity="center"
-        android:textColor="@color/reader_green"
+        android:textColor="?attr/readerAccent"
         android:textSize="12sp"
         tools:text="01" />
 
@@ -56,7 +56,7 @@
         android:paddingHorizontal="8dp"
         android:paddingVertical="3dp"
         android:text="@string/reader_current"
-        android:textColor="@color/reader_green"
+        android:textColor="?attr/readerAccent"
         android:textSize="10sp"
         android:visibility="gone" />
 </LinearLayout>

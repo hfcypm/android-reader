@@ -54,10 +54,32 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `empty category can return to all without losing continue reading`() = runTest(dispatcher) {
+        val repository = FakeLibraryRepository(listOf(testBook().copy(category = "小说")))
+        val viewModel = createViewModel(repository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        viewModel.selectCategory("科幻")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.books.isEmpty())
+        assertEquals("book-1", viewModel.uiState.value.continueBook?.id)
+
+        viewModel.selectCategory("全部")
+        advanceUntilIdle()
+        assertEquals(listOf("book-1"), viewModel.uiState.value.books.map { it.id })
+    }
+
+    @Test
     fun `empty library has no continue book`() = runTest(dispatcher) {
         val repository = FakeLibraryRepository()
         val viewModel = createViewModel(repository)
         assertNull(viewModel.uiState.value.continueBook)
+        assertTrue(viewModel.uiState.value.isLoading)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(false, viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.value.books.isEmpty())
     }
 
     @Test

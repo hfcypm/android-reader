@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <attr name="readerBackgroundTop" format="color" />
+    <attr name="readerBackgroundBottom" format="color" />
+    <attr name="readerCard" format="color" />
+    <attr name="readerCardBorder" format="color" />
+    <attr name="readerPaper" format="color" />
+    <attr name="readerButtonFill" format="color" />
+    <attr name="readerAccent" format="color" />
+    <attr name="readerSage" format="color" />
+    <attr name="readerLine" format="color" />
+    <attr name="readerHeroStart" format="color" />
+    <attr name="readerHeroEnd" format="color" />
+    <attr name="readerSoftGreen" format="color" />
+
     <!-- Semantic colors used by the liquid-glass bottom navigation. -->
     <attr name="readerGlassBar" format="color" />
     <attr name="readerGlassBarBorder" format="color" />
