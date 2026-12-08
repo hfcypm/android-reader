@@ -184,7 +184,7 @@ class PageTurnView @JvmOverloads constructor(
                     downX >= width * (1f - EDGE_GESTURE_FRACTION) -> 1
                     else -> 0
                 }
-                gestureCandidate = gestureEdge != 0 &&
+                gestureCandidate = (pageMode == ReaderPageMode.COVER || gestureEdge != 0) &&
                     pageMode != ReaderPageMode.NONE &&
                     pageMode != ReaderPageMode.SCROLL
                 cornerAnchorX = downX
@@ -204,7 +204,7 @@ class PageTurnView @JvmOverloads constructor(
                     val horizontalIntent = abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.15f
                     val edgeDirection = if (dx < 0f) 1 else -1
                     when {
-                        horizontalIntent && gestureEdge == edgeDirection -> beginDrag(edgeDirection)
+                        horizontalIntent && (pageMode == ReaderPageMode.COVER || gestureEdge == edgeDirection) -> beginDrag(edgeDirection)
                         horizontalIntent -> gestureRejected = true
                         abs(dy) > touchSlop * 1.4f && abs(dy) > abs(dx) -> gestureRejected = true
                     }
@@ -229,7 +229,7 @@ class PageTurnView @JvmOverloads constructor(
                     updateDraggedCorner(event.x, event.y)
                     velocityTracker?.computeCurrentVelocity(1000)
                     val velocityX = velocityTracker?.xVelocity ?: 0f
-                    val commit = !boundaryDrag && shouldCompleteTurn(
+                    val commit = shouldCompleteTurn(
                         direction = dragDirection,
                         deltaX = event.x - downX,
                         deltaY = event.y - downY,
@@ -358,6 +358,7 @@ class PageTurnView @JvmOverloads constructor(
                 cornerEndY = cornerAnchorY,
             ) { completeTurn(direction) }
         } else {
+            val requestChapter = commit && boundaryDrag && pageMode == ReaderPageMode.COVER
             animateTurn(
                 direction = direction,
                 from = dragProgress,
@@ -365,7 +366,12 @@ class PageTurnView @JvmOverloads constructor(
                 releaseVelocity = releaseVelocity,
                 cornerEndX = cornerAnchorX,
                 cornerEndY = cornerAnchorY,
-            ) { resetDrag() }
+            ) {
+                resetDrag()
+                if (requestChapter && (canRequestChapter?.invoke(direction) ?: true)) {
+                    onRequestChapter?.invoke(direction)
+                }
+            }
         }
     }
 

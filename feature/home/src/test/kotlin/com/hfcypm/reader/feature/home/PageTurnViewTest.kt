@@ -3,6 +3,7 @@ package com.hfcypm.reader.feature.home
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.view.MotionEvent
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -11,6 +12,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.TimeUnit
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -30,6 +33,48 @@ class PageTurnViewTest {
         pager.onTouchEvent(MotionEvent.obtain(0, 80, MotionEvent.ACTION_UP, 540f, 1100f, 0))
 
         assertEquals(1, centerTaps)
+    }
+
+    @Test
+    fun `cover swipes from the middle turn pages in both directions`() {
+        val pager = PageTurnView(context)
+        pager.layout(0, 0, 1080, 2200)
+        pager.setPages(listOf(samplePage(), samplePage().copy(pageInChapter = 1)))
+        pager.setPageMode(com.hfcypm.reader.core.model.ReaderPageMode.COVER)
+        var changes = 0
+        var centerTaps = 0
+        pager.onPageChanged = { changes++ }
+        pager.onCenterTap = { centerTaps++ }
+
+        swipe(pager, 540f, 200f, 0L)
+        assertEquals(1, pager.currentPageIndex())
+        swipe(pager, 540f, 900f, 2000L)
+        assertEquals(0, pager.currentPageIndex())
+        assertEquals(2, changes)
+        assertEquals(0, centerTaps)
+    }
+
+    @Test
+    fun `cover swipe at a chapter boundary requests the adjacent chapter`() {
+        val pager = PageTurnView(context)
+        pager.layout(0, 0, 1080, 2200)
+        pager.setPages(listOf(samplePage()))
+        pager.setPageMode(com.hfcypm.reader.core.model.ReaderPageMode.COVER)
+        val requests = mutableListOf<Int>()
+        pager.canRequestChapter = { it > 0 }
+        pager.onRequestChapter = { requests.add(it) }
+
+        swipe(pager, 540f, 200f, 0L)
+        swipe(pager, 540f, 900f, 2000L)
+        assertEquals(listOf(1), requests)
+        assertEquals(0, pager.currentPageIndex())
+    }
+
+    private fun swipe(pager: PageTurnView, fromX: Float, toX: Float, time: Long) {
+        pager.onTouchEvent(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, fromX, 1100f, 0))
+        pager.onTouchEvent(MotionEvent.obtain(time, time + 100, MotionEvent.ACTION_MOVE, toX, 1100f, 0))
+        pager.onTouchEvent(MotionEvent.obtain(time, time + 120, MotionEvent.ACTION_UP, toX, 1100f, 0))
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
     }
 
     @Test
