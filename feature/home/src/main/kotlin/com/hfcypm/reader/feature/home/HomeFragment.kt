@@ -139,9 +139,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         if (book == null) return
         views.continueTitle.text = book.title
         views.continueAuthor.text = if (book.isLocal) "${book.author} · ${book.format}" else book.author
+        views.continueCover.background.mutate().setTint(book.coverColor.toInt())
+        views.continueCoverTitle.text = book.title
+        views.continueChapter.isVisible = book.progress > 0 && book.chapterCount > 0
+        if (views.continueChapter.isVisible) {
+            views.continueChapter.text = getString(
+                DesignR.string.continue_chapter, (book.lastReadChapter + 1).coerceIn(1, book.chapterCount),
+            )
+        }
+        views.continueReadAction.setText(if (book.progress > 0) DesignR.string.continue_reading else DesignR.string.book_start_reading)
         views.continueProgress.text = getString(DesignR.string.reading_progress, book.progress)
         views.continueProgressBar.progress = book.progress
-        views.continueCard.setOnClickListener { showBookDetail(book) }
+        views.continueReadAction.setOnClickListener {
+            startActivity(ReaderActivity.createIntent(requireContext(), book.id))
+        }
+        views.continueCover.setOnClickListener { showBookDetail(book) }
+        views.continueCover.isClickable = true
+        views.continueCover.isFocusable = true
+        views.continueCover.contentDescription = getString(DesignR.string.continue_cover_description, book.title)
     }
 
     private fun importProgressMessage(message: String): String =
@@ -294,6 +309,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val bookList: RecyclerView = root.findViewById(R.id.bookList)
         val categoryContainer: LinearLayout = root.findViewById(R.id.categoryContainer)
         val continueCard: View = root.findViewById(R.id.continueCard)
+        val continueReadAction: TextView = root.findViewById(R.id.continueReadAction)
+        val continueChapter: TextView = root.findViewById(R.id.continueChapter)
+        val continueCover: View = root.findViewById(R.id.continueCover)
+        val continueCoverTitle: TextView = root.findViewById(R.id.continueCoverTitle)
         val continueTitle: TextView = root.findViewById(R.id.continueTitle)
         val continueAuthor: TextView = root.findViewById(R.id.continueAuthor)
         val continueProgress: TextView = root.findViewById(R.id.continueProgress)

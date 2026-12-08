@@ -268,6 +268,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:contentDescription="@string/reader_font_smaller"
                 android:text="@string/reader_font_smaller_label"
                 android:textColor="?attr/readerAccent"
                 android:textSize="14sp" />
@@ -307,6 +308,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:contentDescription="@string/reader_font_larger"
                 android:text="@string/reader_font_larger_label"
                 android:textColor="?attr/readerAccent"
                 android:textSize="14sp" />
@@ -330,8 +332,9 @@
 
                 <View
                     android:id="@+id/readerThemePaper"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/reader_paper"
                     android:background="@drawable/bg_theme_paper"
                     android:clickable="true"
                     android:focusable="true" />
@@ -354,8 +357,9 @@
 
                 <View
                     android:id="@+id/readerThemeGreen"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/reader_green"
                     android:background="@drawable/bg_theme_green"
                     android:clickable="true"
                     android:focusable="true" />
@@ -378,8 +382,9 @@
 
                 <View
                     android:id="@+id/readerThemeNight"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/reader_night"
                     android:background="@drawable/bg_theme_night"
                     android:clickable="true"
                     android:focusable="true" />

@@ -156,6 +156,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         views.empty.isVisible = state.books.isEmpty() && !state.isLoading
         views.grid.isVisible = state.books.isNotEmpty()
         views.edit.isVisible = state.books.isNotEmpty()
+        views.hint.isVisible = editing && state.books.isNotEmpty()
     }
 
     private fun setEditing(value: Boolean) {
@@ -163,6 +164,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         editing = value
         backCallback.isEnabled = value
         adapter.setEditing(value)
+        views.hint.isVisible = value && latestState.books.isNotEmpty()
         views.edit.setText(if (value) DesignR.string.bookshelf_done else DesignR.string.bookshelf_edit)
         views.hint.setText(
             if (value) DesignR.string.bookshelf_delete else DesignR.string.bookshelf_hint,
