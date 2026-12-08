@@ -1,0 +1,35 @@
+<resources>
+    <color name="skin_amber_button">#865739</color>
+    <color name="skin_ocean_button">#315E73</color>
+    <color name="skin_forest_button">#276845</color>
+    <color name="skin_forest_background_top">#0A2018</color>
+    <color name="skin_forest_background_bottom">#081A13</color>
+    <color name="skin_forest_paper">#0D281E</color>
+    <color name="skin_forest_accent">#82CBA0</color>
+    <color name="skin_forest_sage">#2E4939</color>
+    <color name="skin_forest_line">#24FFFFFF</color>
+    <color name="skin_forest_hero_start">#102F20</color>
+    <color name="skin_forest_hero_end">#385B43</color>
+    <color name="skin_forest_soft">#243A2C</color>
+    <color name="skin_ocean_background_top">#102630</color>
+    <color name="skin_ocean_background_bottom">#101D28</color>
+    <color name="skin_amber_background_top">#2E2018</color>
+    <color name="skin_amber_background_bottom">#201914</color>
+
+    <color name="skin_ocean_surface">#202F38</color>
+    <color name="skin_amber_surface">#302720</color>
+    <color name="skin_ocean_paper">#121D24</color>
+    <color name="skin_ocean_accent">#A8C9D7</color>
+    <color name="skin_ocean_sage">#2A404A</color>
+    <color name="skin_ocean_line">#344852</color>
+    <color name="skin_ocean_hero_start">#102A39</color>
+    <color name="skin_ocean_hero_end">#315466</color>
+    <color name="skin_ocean_soft">#243A43</color>
+    <color name="skin_amber_paper">#211A16</color>
+    <color name="skin_amber_accent">#DDBA99</color>
+    <color name="skin_amber_sage">#49382C</color>
+    <color name="skin_amber_line">#514034</color>
+    <color name="skin_amber_hero_start">#302016</color>
+    <color name="skin_amber_hero_end">#614735</color>
+    <color name="skin_amber_soft">#3C2D23</color>
+</resources>

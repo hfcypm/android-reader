@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/reader_paper">
+    android:background="@drawable/bg_reader_background">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/detailScroll"
@@ -333,7 +333,7 @@
                     android:focusable="true"
                     android:paddingVertical="4dp"
                     android:text="@string/book_expand"
-                    android:textColor="@color/reader_green"
+                    android:textColor="?attr/readerAccent"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -361,7 +361,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:padding="4dp"
-                        android:textColor="@color/reader_green"
+                        android:textColor="?attr/readerAccent"
                         android:textSize="12sp"
                         tools:text="查看全部 32 章" />
                 </LinearLayout>

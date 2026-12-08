@@ -4,10 +4,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="@color/reader_surface"
+    app:cardBackgroundColor="?attr/readerCard"
     app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/reader_line"
+    app:cardElevation="0dp"
+    app:strokeColor="?attr/readerCardBorder"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -43,7 +43,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:fontFamily="serif"
+                    android:fontFamily="sans"
                     android:lineSpacingExtra="3dp"
                     android:maxLines="3"
                     android:textColor="@color/white"
@@ -132,8 +132,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:max="100"
-                app:indicatorColor="@color/reader_green"
-                app:trackColor="@color/reader_sage"
+                app:indicatorColor="?attr/readerAccent"
+                app:trackColor="?attr/readerSage"
                 app:trackCornerRadius="2dp"
                 app:trackThickness="3dp"
                 tools:progress="68" />
@@ -143,7 +143,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:textColor="@color/reader_green"
+                android:textColor="?attr/readerAccent"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 tools:text="68%" />

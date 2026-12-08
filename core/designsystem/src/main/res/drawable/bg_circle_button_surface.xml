@@ -1,4 +1,7 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="?attr/colorSurface" />
-    <stroke android:width="1dp" android:color="@color/reader_line" />
-</shape>
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/readerSage">
+    <item><shape android:shape="oval">
+        <solid android:color="?attr/readerCard" />
+        <stroke android:width="0.75dp" android:color="?attr/readerCardBorder" />
+    </shape></item>
+</ripple>

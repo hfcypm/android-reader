@@ -10,6 +10,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import com.hfcypm.reader.core.model.ReaderPageTheme
+import com.hfcypm.reader.core.designsystem.R as DesignR
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -23,12 +24,14 @@ data class ReaderPage(
 )
 
 class ReaderPageStyle(
-    resources: Resources,
+    private val resources: Resources,
     val width: Int,
     val height: Int,
     val fontSizeSp: Int,
     val pageTheme: ReaderPageTheme,
 ) {
+    val noContent = resources.getString(DesignR.string.reader_no_content)
+    fun pageMeta(page: Int, count: Int) = resources.getString(DesignR.string.reader_page_meta, page, count)
     private val density = resources.displayMetrics.density
     val densityValue: Float = density
     private val scaledDensity = resources.displayMetrics.scaledDensity
@@ -114,7 +117,7 @@ object ReaderPaginator {
         content: String,
         style: ReaderPageStyle,
     ): List<ReaderPage> {
-        val text = content.ifBlank { "本章暂无正文" }
+        val text = content.ifBlank { style.noContent }
         val paint = style.bodyPaint()
         val fullLayout = ReaderPageStyle.staticLayout(text, paint, style.bodyWidth)
         val headerHeight = style.headerHeight()
@@ -174,7 +177,7 @@ object ReaderPageRenderer {
             titleLayout.draw(canvas)
             canvas.restore()
             bodyTop += titleLayout.height + 10 * style.densityValue
-            val meta = String.format(Locale.CHINA, "第 %d 页 / 共 %d 页", page.pageInChapter + 1, page.pageCount)
+            val meta = style.pageMeta(page.pageInChapter + 1, page.pageCount)
             canvas.drawText(meta, left, bodyTop + style.metaTextSize, metaPaint)
             bodyTop += style.metaTextSize + 26 * style.densityValue
         }
@@ -193,7 +196,7 @@ object ReaderPageRenderer {
             TextUtils.TruncateAt.END,
         ).toString()
         canvas.drawText(footerTitle, left, footerY, footerPaint)
-        val pageText = String.format(Locale.CHINA, "%d / %d", page.pageInChapter + 1, page.pageCount)
+        val pageText = String.format(Locale.getDefault(), "%d / %d", page.pageInChapter + 1, page.pageCount)
         val pageWidth = footerPaint.measureText(pageText)
         canvas.drawText(pageText, style.width - left - pageWidth, footerY, footerPaint)
     }

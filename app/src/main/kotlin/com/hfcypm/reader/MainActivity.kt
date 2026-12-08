@@ -1,6 +1,10 @@
 package com.hfcypm.reader
 
+import com.hfcypm.reader.core.designsystem.theme.ReaderAppearance
 import android.os.Bundle
+import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
+import com.hfcypm.reader.core.designsystem.view.SkinDecorBackgroundView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -36,12 +40,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
         views = MainViews(layoutInflater.inflate(R.layout.activity_main, null))
         setContentView(views.root)
+        views.skinDecor?.skin = ReaderAppearance.skin(this)
         ViewCompat.setOnApplyWindowInsetsListener(views.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            if (views.bottomNav != null) {
+                view.updatePadding(left = bars.left, right = bars.right)
+                views.fragmentContainer.updatePadding(top = bars.top)
+                views.bottomNav.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = bars.bottom + (12 * resources.displayMetrics.density + 0.5f).toInt()
+                }
+            } else {
+                view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            }
             insets
         }
 
@@ -159,6 +173,8 @@ class MainActivity : AppCompatActivity() {
 
 private class MainViews(root: android.view.View) {
     val root: android.view.View = root
+    val fragmentContainer: android.view.View = root.findViewById(R.id.fragmentContainer)
+    val skinDecor: SkinDecorBackgroundView? = root.findViewById(R.id.skinDecorMain)
     val backdropHost: LiquidGlassBackdropHost? = root.findViewById(R.id.layoutAppRoot)
     val bottomNav: SpringBottomNavBar? = root.findViewById(R.id.bottomNav)
     val navigationRail: NavigationRailView? = root.findViewById(R.id.navigationRail)

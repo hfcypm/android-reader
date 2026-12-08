@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="18dp"
-            android:fontFamily="serif"
+            android:fontFamily="sans"
             android:lineSpacingExtra="5dp"
             android:textColor="@color/white"
             android:textSize="20sp"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:layout_margin="18dp"
-            android:textColor="@color/reader_sage"
+            android:textColor="@color/reader_white_70"
             android:textSize="11sp"
             tools:text="陈春成" />
 

@@ -1,0 +1,163 @@
+<resources>
+    <style name="ThemeOverlay.Reader.Classic" parent="">
+        <item name="readerBackgroundTop">@color/ref_classic_bg_top</item>
+        <item name="readerPaper">@color/ref_classic_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_classic_bg_bottom</item>
+        <item name="readerCard">@color/ref_classic_card</item>
+        <item name="readerCardBorder">@color/ref_classic_card_border</item>
+        <item name="readerLine">@color/ref_classic_card_border</item>
+        <item name="readerButtonFill">@color/ref_classic_button</item>
+        <item name="readerAccent">@color/ref_classic_accent</item>
+        <item name="readerGlassAccent">@color/ref_classic_accent</item>
+        <item name="readerGlassInactive">@color/ref_classic_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_classic_pill</item>
+        <item name="readerGlassBar">@color/ref_classic_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_classic_bar_border</item>
+        <item name="readerSage">@color/ref_classic_sage</item>
+        <item name="readerSoftGreen">@color/ref_classic_muted</item>
+        <item name="colorPrimary">@color/ref_classic_accent</item>
+        <item name="colorOnSurface">@color/ref_classic_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_classic_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_classic_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_classic_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_classic_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Spring" parent="">
+        <item name="readerBackgroundTop">@color/ref_spring_bg_top</item>
+        <item name="readerPaper">@color/ref_spring_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_spring_bg_bottom</item>
+        <item name="readerCard">@color/ref_spring_card</item>
+        <item name="readerCardBorder">@color/ref_spring_card_border</item>
+        <item name="readerLine">@color/ref_spring_card_border</item>
+        <item name="readerButtonFill">@color/ref_spring_button</item>
+        <item name="readerAccent">@color/ref_spring_accent</item>
+        <item name="readerGlassAccent">@color/ref_spring_accent</item>
+        <item name="readerGlassInactive">@color/ref_spring_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_spring_pill</item>
+        <item name="readerGlassBar">@color/ref_spring_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_spring_bar_border</item>
+        <item name="readerSage">@color/ref_spring_sage</item>
+        <item name="readerSoftGreen">@color/ref_spring_muted</item>
+        <item name="colorPrimary">@color/ref_spring_accent</item>
+        <item name="colorOnSurface">@color/ref_spring_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_spring_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_spring_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_spring_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_spring_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Christmas" parent="">
+        <item name="readerBackgroundTop">@color/ref_christmas_bg_top</item>
+        <item name="readerPaper">@color/ref_christmas_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_christmas_bg_bottom</item>
+        <item name="readerCard">@color/ref_christmas_card</item>
+        <item name="readerCardBorder">@color/ref_christmas_card_border</item>
+        <item name="readerLine">@color/ref_christmas_card_border</item>
+        <item name="readerButtonFill">@color/ref_christmas_button</item>
+        <item name="readerAccent">@color/ref_christmas_accent</item>
+        <item name="readerGlassAccent">@color/ref_christmas_accent</item>
+        <item name="readerGlassInactive">@color/ref_christmas_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_christmas_pill</item>
+        <item name="readerGlassBar">@color/ref_christmas_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_christmas_bar_border</item>
+        <item name="readerSage">@color/ref_christmas_sage</item>
+        <item name="readerSoftGreen">@color/ref_christmas_muted</item>
+        <item name="colorPrimary">@color/ref_christmas_accent</item>
+        <item name="colorOnSurface">@color/ref_christmas_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_christmas_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_christmas_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_christmas_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_christmas_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Halloween" parent="">
+        <item name="readerBackgroundTop">@color/ref_halloween_bg_top</item>
+        <item name="readerPaper">@color/ref_halloween_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_halloween_bg_bottom</item>
+        <item name="readerCard">@color/ref_halloween_card</item>
+        <item name="readerCardBorder">@color/ref_halloween_card_border</item>
+        <item name="readerLine">@color/ref_halloween_card_border</item>
+        <item name="readerButtonFill">@color/ref_halloween_button</item>
+        <item name="readerAccent">@color/ref_halloween_accent</item>
+        <item name="readerGlassAccent">@color/ref_halloween_accent</item>
+        <item name="readerGlassInactive">@color/ref_halloween_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_halloween_pill</item>
+        <item name="readerGlassBar">@color/ref_halloween_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_halloween_bar_border</item>
+        <item name="readerSage">@color/ref_halloween_sage</item>
+        <item name="readerSoftGreen">@color/ref_halloween_muted</item>
+        <item name="colorPrimary">@color/ref_halloween_accent</item>
+        <item name="colorOnSurface">@color/ref_halloween_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_halloween_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_halloween_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_halloween_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_halloween_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Midautumn" parent="">
+        <item name="readerBackgroundTop">@color/ref_midautumn_bg_top</item>
+        <item name="readerPaper">@color/ref_midautumn_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_midautumn_bg_bottom</item>
+        <item name="readerCard">@color/ref_midautumn_card</item>
+        <item name="readerCardBorder">@color/ref_midautumn_card_border</item>
+        <item name="readerLine">@color/ref_midautumn_card_border</item>
+        <item name="readerButtonFill">@color/ref_midautumn_button</item>
+        <item name="readerAccent">@color/ref_midautumn_accent</item>
+        <item name="readerGlassAccent">@color/ref_midautumn_accent</item>
+        <item name="readerGlassInactive">@color/ref_midautumn_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_midautumn_pill</item>
+        <item name="readerGlassBar">@color/ref_midautumn_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_midautumn_bar_border</item>
+        <item name="readerSage">@color/ref_midautumn_sage</item>
+        <item name="readerSoftGreen">@color/ref_midautumn_muted</item>
+        <item name="colorPrimary">@color/ref_midautumn_accent</item>
+        <item name="colorOnSurface">@color/ref_midautumn_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_midautumn_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_midautumn_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_midautumn_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_midautumn_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Qixi" parent="">
+        <item name="readerBackgroundTop">@color/ref_qixi_bg_top</item>
+        <item name="readerPaper">@color/ref_qixi_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_qixi_bg_bottom</item>
+        <item name="readerCard">@color/ref_qixi_card</item>
+        <item name="readerCardBorder">@color/ref_qixi_card_border</item>
+        <item name="readerLine">@color/ref_qixi_card_border</item>
+        <item name="readerButtonFill">@color/ref_qixi_button</item>
+        <item name="readerAccent">@color/ref_qixi_accent</item>
+        <item name="readerGlassAccent">@color/ref_qixi_accent</item>
+        <item name="readerGlassInactive">@color/ref_qixi_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_qixi_pill</item>
+        <item name="readerGlassBar">@color/ref_qixi_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_qixi_bar_border</item>
+        <item name="readerSage">@color/ref_qixi_sage</item>
+        <item name="readerSoftGreen">@color/ref_qixi_muted</item>
+        <item name="colorPrimary">@color/ref_qixi_accent</item>
+        <item name="colorOnSurface">@color/ref_qixi_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_qixi_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_qixi_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_qixi_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_qixi_bg_mid</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Duanwu" parent="">
+        <item name="readerBackgroundTop">@color/ref_duanwu_bg_top</item>
+        <item name="readerPaper">@color/ref_duanwu_bg_mid</item>
+        <item name="readerBackgroundBottom">@color/ref_duanwu_bg_bottom</item>
+        <item name="readerCard">@color/ref_duanwu_card</item>
+        <item name="readerCardBorder">@color/ref_duanwu_card_border</item>
+        <item name="readerLine">@color/ref_duanwu_card_border</item>
+        <item name="readerButtonFill">@color/ref_duanwu_button</item>
+        <item name="readerAccent">@color/ref_duanwu_accent</item>
+        <item name="readerGlassAccent">@color/ref_duanwu_accent</item>
+        <item name="readerGlassInactive">@color/ref_duanwu_text_secondary</item>
+        <item name="readerGlassPill">@color/ref_duanwu_pill</item>
+        <item name="readerGlassBar">@color/ref_duanwu_bar</item>
+        <item name="readerGlassBarBorder">@color/ref_duanwu_bar_border</item>
+        <item name="readerSage">@color/ref_duanwu_sage</item>
+        <item name="readerSoftGreen">@color/ref_duanwu_muted</item>
+        <item name="colorPrimary">@color/ref_duanwu_accent</item>
+        <item name="colorOnSurface">@color/ref_duanwu_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ref_duanwu_text_secondary</item>
+        <item name="android:textColorPrimary">@color/ref_duanwu_text_primary</item>
+        <item name="android:textColorSecondary">@color/ref_duanwu_text_secondary</item>
+        <item name="android:windowBackground">@color/ref_duanwu_bg_mid</item>
+    </style>
+</resources>
