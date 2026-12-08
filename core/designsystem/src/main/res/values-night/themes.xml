@@ -32,12 +32,13 @@
         <item name="bottomSheetDialogTheme">@style/Theme.Reader.BottomSheet</item>
     </style>
     <style name="Widget.Reader.PageMode" parent="Widget.AppCompat.TextView">
-        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
-        <item name="android:layout_weight">1</item>
         <item name="android:layout_marginHorizontal">3dp</item>
         <item name="android:background">@drawable/bg_reader_control</item>
         <item name="android:gravity">center</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">sans</item>

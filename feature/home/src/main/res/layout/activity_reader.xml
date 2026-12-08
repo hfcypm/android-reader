@@ -262,8 +262,8 @@
 
             <TextView
                 android:id="@+id/readerFontSmaller"
-                android:layout_width="46dp"
-                android:layout_height="42dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_reader_control"
                 android:clickable="true"
                 android:focusable="true"
@@ -302,8 +302,8 @@
 
             <TextView
                 android:id="@+id/readerFontLarger"
-                android:layout_width="46dp"
-                android:layout_height="42dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_reader_control"
                 android:clickable="true"
                 android:focusable="true"
@@ -399,14 +399,20 @@
             </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
+        <HorizontalScrollView
             android:id="@+id/readerPageModePanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="horizontal"
+            android:fillViewport="true"
+            android:scrollbars="none"
             android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/readerModeSimulation"
@@ -432,7 +438,8 @@
                 android:id="@+id/readerModeNone"
                 style="@style/Widget.Reader.PageMode"
                 android:text="@string/reader_mode_none" />
-        </LinearLayout>
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -442,6 +449,8 @@
 
             <LinearLayout
                 android:id="@+id/readerCatalogButton"
+                android:background="@drawable/bg_reader_control"
+                android:layout_marginHorizontal="3dp"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_weight="1"
@@ -467,6 +476,8 @@
 
             <LinearLayout
                 android:id="@+id/readerFontButton"
+                android:background="@drawable/bg_reader_control"
+                android:layout_marginHorizontal="3dp"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_weight="1"
@@ -492,6 +503,8 @@
 
             <LinearLayout
                 android:id="@+id/readerThemeButton"
+                android:background="@drawable/bg_reader_control"
+                android:layout_marginHorizontal="3dp"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_weight="1"
@@ -517,6 +530,8 @@
 
             <LinearLayout
                 android:id="@+id/readerPageModeButton"
+                android:background="@drawable/bg_reader_control"
+                android:layout_marginHorizontal="3dp"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_weight="1"

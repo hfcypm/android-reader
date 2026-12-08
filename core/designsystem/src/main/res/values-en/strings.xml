@@ -21,7 +21,7 @@
     <string name="nickname_hint">Nickname</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="stat_reading">Minutes read</string>
+    <string name="stat_reading">Estimated minutes</string>
     <string name="stat_finished">Finished</string>
     <string name="stat_favorites">Favorites</string>
     <string name="reading_preferences">Reading preferences</string>
@@ -190,4 +190,10 @@
     <string name="skin_amber_desc">Warm amber</string>
     <string name="continue_chapter">Last read: chapter %1$d</string>
     <string name="continue_cover_description">View details for %1$s</string>
+    <string name="mine_reading_overview">Reading overview</string>
+    <string name="mine_reading_habits">Reading habits</string>
+    <string name="mine_about">About</string>
+    <string name="empty_go_home">Explore Home</string>
+    <string name="empty_category">No books in this category yet. Try another one.</string>
+    <string name="empty_show_all">Show all</string>
 </resources>

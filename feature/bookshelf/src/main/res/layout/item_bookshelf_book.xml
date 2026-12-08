@@ -61,6 +61,13 @@
                     android:textColor="#B3FFFFFF"
                     android:textSize="9sp"
                     tools:text="陈春成" />
+
+                <View
+                    android:layout_width="24dp"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="10dp"
+                    android:background="#80FFFFFF"
+                    android:importantForAccessibility="no" />
             </LinearLayout>
 
             <TextView
@@ -79,13 +86,13 @@
 
             <ImageButton
                 android:id="@+id/bookshelfDelete"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="7dp"
                 android:background="@drawable/bg_circle_button_surface"
                 android:contentDescription="@string/bookshelf_delete"
-                android:padding="7dp"
+                android:padding="15dp"
                 android:src="@drawable/ic_delete"
                 android:visibility="gone"
                 app:tint="#B84C3D" />

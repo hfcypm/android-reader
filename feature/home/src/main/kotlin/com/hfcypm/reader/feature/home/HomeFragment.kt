@@ -22,6 +22,7 @@ import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.model.BookFormats
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
+import com.hfcypm.reader.core.ui.ext.showEmptyState
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -51,6 +52,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         views.bookList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         views.bookList.setHasFixedSize(true)
 
+        views.emptyBooksAction.setOnClickListener {
+            if (viewModel.uiState.value.selectedCategory != "全部") viewModel.selectCategory("全部")
+            else onImportEntryClicked()
+        }
         views.importAction.setOnClickListener { onImportEntryClicked() }
         views.importTopButton.setOnClickListener { onImportEntryClicked() }
         views.importCard.setOnClickListener {
@@ -74,7 +79,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 renderImportCard(state.import)
                 renderImportDialog(state.import)
                 views.bookCount.text = getString(DesignR.string.book_count, state.books.size)
-                views.emptyBooks.isVisible = state.books.isEmpty()
+                val filteredEmpty = state.selectedCategory != "全部"
+                views.emptyBooksText.setText(if (filteredEmpty) DesignR.string.empty_category else DesignR.string.shelf_empty)
+                views.emptyBooksAction.setText(if (filteredEmpty) DesignR.string.empty_show_all else DesignR.string.import_choose_file)
+                views.emptyBooks.showEmptyState(state.books.isEmpty())
                 views.bookList.isVisible = state.books.isNotEmpty()
             }
         }
@@ -326,7 +334,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val importProgressBar: LinearProgressIndicator = root.findViewById(R.id.importProgressBar)
         val importProgressText: TextView = root.findViewById(R.id.importProgressText)
         val bookCount: TextView = root.findViewById(R.id.bookCount)
-        val emptyBooks: TextView = root.findViewById(R.id.emptyBooks)
+        val emptyBooks: View = root.findViewById(R.id.emptyBooks)
+        val emptyBooksText: TextView = root.findViewById(R.id.emptyBooksText)
+        val emptyBooksAction: TextView = root.findViewById(R.id.emptyBooksAction)
     }
 
     private class ImportDialogViews(root: View) {
