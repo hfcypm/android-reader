@@ -1,0 +1,84 @@
+<resources>
+    <color name="skin_amber_button">#865739</color>
+    <color name="skin_ocean_button">#315E73</color>
+    <color name="skin_forest_button">#1F7A4C</color>
+    <color name="skin_forest_background_top">#DCEFE4</color>
+    <color name="skin_forest_background_bottom">#E0EDE5</color>
+    <color name="skin_forest_paper">#F3F8F4</color>
+    <color name="skin_forest_accent">#1F7A4C</color>
+    <color name="skin_forest_sage">#D9EBE0</color>
+    <color name="skin_forest_line">#D9FFFFFF</color>
+    <color name="skin_forest_hero_start">#1B4833</color>
+    <color name="skin_forest_hero_end">#547E63</color>
+    <color name="skin_forest_soft">#E9F3ED</color>
+    <color name="skin_ocean_background_top">#DCEAF2</color>
+    <color name="skin_ocean_background_bottom">#E2EDF3</color>
+    <color name="skin_amber_background_top">#F8E9D9</color>
+    <color name="skin_amber_background_bottom">#F4E8D9</color>
+
+    <color name="skin_ocean_surface">#FAFDFF</color>
+    <color name="skin_amber_surface">#FFFDF8</color>
+    <color name="skin_ocean_paper">#F1F6F8</color>
+    <color name="skin_ocean_accent">#315E73</color>
+    <color name="skin_ocean_sage">#D6E7ED</color>
+    <color name="skin_ocean_line">#DCE7EA</color>
+    <color name="skin_ocean_hero_start">#193D50</color>
+    <color name="skin_ocean_hero_end">#49788A</color>
+    <color name="skin_ocean_soft">#E3EFF2</color>
+    <color name="skin_amber_paper">#FAF4EA</color>
+    <color name="skin_amber_accent">#865739</color>
+    <color name="skin_amber_sage">#F0E1CE</color>
+    <color name="skin_amber_line">#E9DCCE</color>
+    <color name="skin_amber_hero_start">#543729</color>
+    <color name="skin_amber_hero_end">#956D4D</color>
+    <color name="skin_amber_soft">#F5EADC</color>
+    <style name="ThemeOverlay.Reader.Ocean" parent="">
+        <item name="readerBackgroundTop">@color/skin_ocean_background_top</item>
+        <item name="readerBackgroundBottom">@color/skin_ocean_background_bottom</item>
+        <item name="readerPaper">@color/skin_ocean_paper</item>
+        <item name="colorSurface">@color/skin_ocean_surface</item>
+        <item name="readerButtonFill">@color/skin_ocean_button</item>
+        <item name="readerAccent">@color/skin_ocean_accent</item>
+        <item name="readerSage">@color/skin_ocean_sage</item>
+        <item name="readerLine">@color/skin_ocean_line</item>
+        <item name="readerHeroStart">@color/skin_ocean_hero_start</item>
+        <item name="readerHeroEnd">@color/skin_ocean_hero_end</item>
+        <item name="readerSoftGreen">@color/skin_ocean_soft</item>
+        <item name="colorPrimary">@color/skin_ocean_accent</item>
+        <item name="readerGlassAccent">@color/skin_ocean_accent</item>
+        <item name="readerGlassPill">@color/skin_ocean_sage</item>
+        <item name="android:windowBackground">@color/skin_ocean_paper</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Amber" parent="">
+        <item name="readerBackgroundTop">@color/skin_amber_background_top</item>
+        <item name="readerBackgroundBottom">@color/skin_amber_background_bottom</item>
+        <item name="readerPaper">@color/skin_amber_paper</item>
+        <item name="colorSurface">@color/skin_amber_surface</item>
+        <item name="readerButtonFill">@color/skin_amber_button</item>
+        <item name="readerAccent">@color/skin_amber_accent</item>
+        <item name="readerSage">@color/skin_amber_sage</item>
+        <item name="readerLine">@color/skin_amber_line</item>
+        <item name="readerHeroStart">@color/skin_amber_hero_start</item>
+        <item name="readerHeroEnd">@color/skin_amber_hero_end</item>
+        <item name="readerSoftGreen">@color/skin_amber_soft</item>
+        <item name="colorPrimary">@color/skin_amber_accent</item>
+        <item name="readerGlassAccent">@color/skin_amber_accent</item>
+        <item name="readerGlassPill">@color/skin_amber_sage</item>
+        <item name="android:windowBackground">@color/skin_amber_paper</item>
+    </style>
+    <style name="ThemeOverlay.Reader.Forest" parent="">
+        <item name="readerBackgroundTop">@color/skin_forest_background_top</item>
+        <item name="readerBackgroundBottom">@color/skin_forest_background_bottom</item>
+        <item name="readerPaper">@color/skin_forest_paper</item>
+        <item name="readerButtonFill">@color/skin_forest_button</item>
+        <item name="readerAccent">@color/skin_forest_accent</item>
+        <item name="readerSage">@color/skin_forest_sage</item>
+        <item name="readerLine">@color/skin_forest_line</item>
+        <item name="readerHeroStart">@color/skin_forest_hero_start</item>
+        <item name="readerHeroEnd">@color/skin_forest_hero_end</item>
+        <item name="readerSoftGreen">@color/skin_forest_soft</item>
+        <item name="colorPrimary">@color/skin_forest_accent</item>
+        <item name="readerGlassAccent">@color/skin_forest_accent</item>
+        <item name="android:windowBackground">@color/skin_forest_paper</item>
+    </style>
+</resources>

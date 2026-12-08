@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/reader_paper"
+    android:background="@android:color/transparent"
     android:fillViewport="true"
-    android:paddingHorizontal="22dp">
+    android:paddingHorizontal="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -179,8 +179,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:indicatorColor="@color/reader_green"
-                    app:trackColor="@color/reader_sage"
+                    app:indicatorColor="?attr/readerAccent"
+                    app:trackColor="?attr/readerSage"
                     app:trackCornerRadius="4dp" />
 
                 <TextView
@@ -188,7 +188,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:textColor="@color/reader_green"
+                    android:textColor="?attr/readerAccent"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     tools:text="68%" />
@@ -200,7 +200,7 @@
             android:layout_width="match_parent"
             android:layout_height="156dp"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_continue_card"
+            android:background="@drawable/bg_feature_hero"
             android:clickable="true"
             android:focusable="true"
             android:orientation="horizontal"
@@ -219,7 +219,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
                     android:text="@string/continue_reading"
-                    android:textColor="@color/reader_green_dark"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="11sp" />
 
                 <TextView
@@ -239,7 +239,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:textColor="@color/reader_sage"
+                    android:textColor="@color/reader_white_70"
                     android:textSize="12sp"
                     tools:text="陈春成" />
 
@@ -248,8 +248,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    app:indicatorColor="@color/reader_sage"
-                    app:trackColor="@color/reader_green"
+                    app:indicatorColor="@color/white"
+                    app:trackColor="@color/reader_white_40"
                     app:trackCornerRadius="3dp"
                     tools:progress="68" />
 
@@ -258,7 +258,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/reader_sage"
+                    android:textColor="@color/reader_white_70"
                     android:textSize="11sp"
                     tools:text="已读 68%" />
             </LinearLayout>
@@ -272,7 +272,7 @@
                 android:contentDescription="@null"
                 android:padding="22dp"
                 app:srcCompat="@drawable/ic_book"
-                app:tint="@color/reader_green_dark" />
+                app:tint="?attr/readerAccent" />
         </LinearLayout>
 
         <HorizontalScrollView

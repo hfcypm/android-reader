@@ -81,6 +81,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onDestroyView() {
+        // Destroying a view for a locale refresh must not discard an in-flight import.
+        importDialog?.setOnDismissListener(null)
         importDialog?.dismiss()
         importDialog = null
         importDialogViews = null
@@ -118,14 +120,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
             }
         }.getOrNull()
-        return name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty().ifBlank { "未命名书籍" }
+        return name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment.orEmpty().ifBlank { getString(DesignR.string.unnamed_book) }
     }
 
     private fun renderCategories(categories: List<String>, selected: String) {
         views.categoryContainer.removeAllViews()
         categories.forEach { category ->
             val chip = layoutInflater.inflate(R.layout.item_category, views.categoryContainer, false) as TextView
-            chip.text = category
+            chip.text = categoryLabel(requireContext(), category)
             chip.isSelected = category == selected
             chip.setOnClickListener { viewModel.selectCategory(category) }
             views.categoryContainer.addView(chip)
@@ -142,6 +144,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         views.continueCard.setOnClickListener { showBookDetail(book) }
     }
 
+    private fun importProgressMessage(message: String): String =
+        if (resources.configuration.locales[0].language == "en") getString(DesignR.string.import_wait) else message
+
     private fun renderImportCard(import: HomeImportState) {
         when (import.status) {
             ImportStatus.IDLE -> {
@@ -152,7 +157,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
             ImportStatus.IMPORTING -> {
                 views.importCardTitle.text = getString(DesignR.string.import_in_progress)
-                views.importCardSubtitle.text = import.message
+                views.importCardSubtitle.text = importProgressMessage(import.message)
                 views.importAction.setText(DesignR.string.import_in_progress)
                 views.importProgressGroup.isVisible = true
                 views.importProgressBar.progress = import.progress
@@ -189,7 +194,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 dialogViews.icon.setImageResource(DesignR.drawable.ic_file_text)
                 dialogViews.title.setText(DesignR.string.import_in_progress)
                 dialogViews.fileName.text = import.fileName
-                dialogViews.status.text = import.message
+                dialogViews.status.text = importProgressMessage(import.message)
                 dialogViews.progressGroup.isVisible = true
                 dialogViews.progress.progress = import.progress
                 dialogViews.percent.text = getString(DesignR.string.import_progress_percent, import.progress)
@@ -213,7 +218,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 dialogViews.previewAuthor.text = book.author
                 dialogViews.previewMeta.text = getString(
                     DesignR.string.import_word_chapter,
-                    formatWordCount(book.wordCount),
+                    formatWordCount(book.wordCount, requireContext()),
                     book.chapterCount,
                 ).let { "${book.format} · $it" }
                 dialogViews.secondary.isVisible = true
@@ -347,9 +352,9 @@ class BookAdapter(
             formatBadge.isVisible = book.isLocal
             formatBadge.text = book.format
             itemView.findViewById<TextView>(R.id.bookMeta).text = if (book.isLocal) {
-                "${book.format} · ${formatWordCount(book.wordCount)}字"
+                "${book.format} · ${itemView.context.getString(DesignR.string.book_words, formatWordCount(book.wordCount, itemView.context))}"
             } else {
-                "★ ${book.rating}  ·  ${book.category}"
+                "★ ${book.rating}  ·  ${categoryLabel(itemView.context, book.category)}"
             }
             favorite.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
             favorite.contentDescription = itemView.context.getString(

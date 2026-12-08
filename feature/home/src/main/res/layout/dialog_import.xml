@@ -80,8 +80,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            app:indicatorColor="@color/reader_green"
-            app:trackColor="@color/reader_sage"
+            app:indicatorColor="?attr/readerAccent"
+            app:trackColor="?attr/readerSage"
             app:trackCornerRadius="5dp" />
 
         <TextView
@@ -89,7 +89,7 @@
             android:layout_width="48dp"
             android:layout_height="wrap_content"
             android:gravity="end"
-            android:textColor="@color/reader_green"
+            android:textColor="?attr/readerAccent"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="68%" />
@@ -160,7 +160,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/reader_green"
+                android:textColor="?attr/readerAccent"
                 android:textSize="11sp"
                 tools:text="EPUB · 12.4 万字 · 32 章" />
         </LinearLayout>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import com.hfcypm.reader.core.designsystem.theme.ReaderAppearance
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -64,6 +65,7 @@ class ReaderActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_reader)
         views = ReaderViews(findViewById(android.R.id.content))
@@ -405,7 +407,7 @@ class ReaderActivity : AppCompatActivity() {
 
     private fun ReaderPageTheme.accentFor(@Suppress("UNUSED_PARAMETER") text: Int): Int = when (this) {
         ReaderPageTheme.NIGHT -> getColor(DesignR.color.reader_gold)
-        else -> getColor(DesignR.color.reader_green)
+        else -> Color.rgb(63, 93, 73)
     }
 
     private fun openSiblingChapter(direction: Int) {
@@ -438,7 +440,7 @@ class ReaderActivity : AppCompatActivity() {
         }
         val muted = if (theme == ReaderPageTheme.NIGHT) Color.rgb(151, 160, 150)
         else Color.rgb(133, 138, 131)
-        val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else getColor(DesignR.color.reader_green)
+        val accent = if (theme == ReaderPageTheme.NIGHT) getColor(DesignR.color.reader_gold) else Color.rgb(63, 93, 73)
         val chrome = when (theme) {
             ReaderPageTheme.PAPER -> Color.argb(242, 250, 249, 246)
             ReaderPageTheme.GREEN -> Color.argb(242, 238, 233, 221)

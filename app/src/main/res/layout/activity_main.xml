@@ -4,7 +4,12 @@
     android:id="@+id/layoutAppRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/reader_paper">
+    android:background="@drawable/bg_reader_background">
+
+    <com.hfcypm.reader.core.designsystem.view.SkinDecorBackgroundView
+        android:id="@+id/skinDecorMain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <FrameLayout
         android:id="@+id/fragmentContainer"
@@ -15,12 +20,9 @@
     <com.hfcypm.reader.core.designsystem.view.SpringBottomNavBar
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="60dp"
         android:layout_gravity="bottom"
-        android:layout_marginHorizontal="18dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="12dp"
-        app:lgtbAutoCollapseOnScroll="false"
-        app:lgtbCornerRadius="30dp"
-        app:lgtbInnerPadding="5dp"
-        app:lgtbRefractionScale="1.12" />
+        app:lgtbAutoCollapseOnScroll="false" />
 </com.hfcypm.reader.core.designsystem.view.LiquidGlassBackdropHost>

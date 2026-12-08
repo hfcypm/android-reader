@@ -94,7 +94,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:text="@string/reader_previous_chapter"
-                    android:textColor="@color/reader_green"
+                    android:textColor="?attr/readerAccent"
                     android:textSize="13sp" />
 
                 <TextView
@@ -237,7 +237,7 @@
                 app:haloRadius="16dp"
                 app:labelBehavior="gone"
                 app:thumbRadius="6dp"
-                app:trackColorActive="@color/reader_green"
+                app:trackColorActive="?attr/readerAccent"
                 app:trackColorInactive="@color/reader_progress_track"
                 app:trackHeight="2dp" />
 
@@ -246,7 +246,7 @@
                 android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:textColor="@color/reader_green"
+                android:textColor="?attr/readerAccent"
                 android:textSize="11sp"
                 tools:text="28%" />
         </LinearLayout>
@@ -269,7 +269,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="@string/reader_font_smaller_label"
-                android:textColor="@color/reader_green"
+                android:textColor="?attr/readerAccent"
                 android:textSize="14sp" />
 
             <com.google.android.material.slider.Slider
@@ -286,7 +286,7 @@
                 app:haloRadius="16dp"
                 app:labelBehavior="gone"
                 app:thumbRadius="6dp"
-                app:trackColorActive="@color/reader_green"
+                app:trackColorActive="?attr/readerAccent"
                 app:trackColorInactive="@color/reader_progress_track"
                 app:trackHeight="2dp" />
 
@@ -308,7 +308,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="@string/reader_font_larger_label"
-                android:textColor="@color/reader_green"
+                android:textColor="?attr/readerAccent"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -543,7 +543,7 @@
         android:layout_height="2dp"
         android:layout_gravity="bottom"
         android:alpha="0.45"
-        app:indicatorColor="@color/reader_green"
+        app:indicatorColor="?attr/readerAccent"
         app:trackColor="@android:color/transparent" />
 
     <LinearLayout

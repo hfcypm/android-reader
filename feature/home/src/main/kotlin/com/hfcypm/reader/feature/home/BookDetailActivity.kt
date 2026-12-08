@@ -2,6 +2,7 @@ package com.hfcypm.reader.feature.home
 
 import android.content.Context
 import android.content.Intent
+import com.hfcypm.reader.core.designsystem.theme.ReaderAppearance
 import android.os.Bundle
 import androidx.activity.viewModels
 import android.view.LayoutInflater
@@ -38,6 +39,7 @@ class BookDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
         setContentView(R.layout.activity_book_detail)
@@ -72,7 +74,12 @@ class BookDetailActivity : AppCompatActivity() {
                         finish()
                     }
                     state.message?.let { message ->
-                        Snackbar.make(views.root, message, Snackbar.LENGTH_SHORT).show()
+                        val text = when (message) {
+                            "已加入书架" -> getString(DesignR.string.book_added)
+                            "已移出书架" -> getString(DesignR.string.book_removed)
+                            else -> message
+                        }
+                        Snackbar.make(views.root, text, Snackbar.LENGTH_SHORT).show()
                         viewModel.consumeMessage()
                     }
                 }
@@ -93,9 +100,9 @@ class BookDetailActivity : AppCompatActivity() {
         views.formatBadge.text = book.format
         views.title.text = book.title
         views.author.text = book.author
-        views.category.text = book.category
+        views.category.text = categoryLabel(this, book.category)
         views.source.setText(if (book.isLocal) DesignR.string.book_local_source else DesignR.string.book_curated_source)
-        views.wordCount.text = formatWordCount(book.wordCount)
+        views.wordCount.text = formatWordCount(book.wordCount, this)
         views.chapterCount.text = book.chapterCount.takeIf { it > 0 }?.toString() ?: chapters.size.toString()
         views.progress.text = getString(DesignR.string.reader_progress, book.progress)
         renderSummary(book)

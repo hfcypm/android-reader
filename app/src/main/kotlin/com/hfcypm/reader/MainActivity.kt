@@ -1,6 +1,23 @@
 package com.hfcypm.reader
 
+import com.hfcypm.reader.core.designsystem.theme.ReaderAppearance
 import android.os.Bundle
+import android.content.res.Configuration
+import android.content.res.Resources
+import java.util.Locale
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import androidx.core.os.LocaleListCompat
+import androidx.core.view.doOnPreDraw
+import androidx.core.widget.NestedScrollView
+import com.hfcypm.reader.core.ui.navigation.LanguageChangeHost
+import com.hfcypm.reader.core.designsystem.R as DesignR
+import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
+import com.hfcypm.reader.core.designsystem.view.SkinDecorBackgroundView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -27,21 +44,38 @@ import javax.inject.Inject
 
 /** App shell owns navigation; feature modules remain unaware of each other. */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), LanguageChangeHost {
     private lateinit var views: MainViews
     private var selectedTab: MainTab = MainTab.HOME
     private var isSyncingNavigation = false
+    private var handlingLanguageChange = false
+    private var pendingLocaleRefresh = false
+    private var appliedLocaleTags = ""
+    private var localeOverlay: ImageView? = null
+    private var localeSnapshot: Bitmap? = null
 
     @Inject lateinit var settingsRepository: SettingsRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
+        appliedLocaleTags = resources.configuration.locales.toLanguageTags()
         views = MainViews(layoutInflater.inflate(R.layout.activity_main, null))
         setContentView(views.root)
+        views.skinDecor?.skin = ReaderAppearance.skin(this)
         ViewCompat.setOnApplyWindowInsetsListener(views.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            val bottomNav = views.bottomNav
+            if (bottomNav != null) {
+                view.updatePadding(left = bars.left, right = bars.right)
+                views.fragmentContainer.updatePadding(top = bars.top)
+                bottomNav.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = bars.bottom + (12 * resources.displayMetrics.density + 0.5f).toInt()
+                }
+            } else {
+                view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            }
             insets
         }
 
@@ -68,6 +102,139 @@ class MainActivity : AppCompatActivity() {
                 if (selectedTab != MainTab.HOME) showTab(MainTab.HOME) else finish()
             }
         })
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val tags = newConfig.locales.toLanguageTags()
+        if (::views.isInitialized && !handlingLanguageChange && tags != appliedLocaleTags) {
+            scheduleLocaleRefresh()
+        }
+        appliedLocaleTags = tags
+    }
+
+    override fun changeLanguage(languageTag: String) {
+        val target = LocaleListCompat.forLanguageTags(languageTag)
+        if (AppCompatDelegate.getApplicationLocales().toLanguageTags() == target.toLanguageTags()) return
+        showLocaleSnapshot()
+        handlingLanguageChange = true
+        try {
+            AppCompatDelegate.setApplicationLocales(target)
+            syncLocaleResources(languageTag)
+            appliedLocaleTags = resources.configuration.locales.toLanguageTags()
+        } finally {
+            handlingLanguageChange = false
+        }
+        scheduleLocaleRefresh()
+    }
+
+    // AppCompat persists the selection; update the live resources immediately as Android 13+
+    // may deliver the platform configuration callback after setApplicationLocales returns.
+    @Suppress("DEPRECATION")
+    private fun syncLocaleResources(languageTag: String) {
+        val locale = if (languageTag.isNotEmpty()) Locale.forLanguageTag(languageTag)
+        else Resources.getSystem().configuration.locales[0] ?: Locale.getDefault()
+        Locale.setDefault(locale)
+        listOf(resources, applicationContext.resources).distinct().forEach { res ->
+            val configuration = Configuration(res.configuration).apply {
+                setLocale(locale)
+                setLayoutDirection(locale)
+            }
+            res.updateConfiguration(configuration, res.displayMetrics)
+        }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        if (pendingLocaleRefresh) scheduleLocaleRefresh()
+    }
+
+    override fun onDestroy() {
+        clearLocaleSnapshot()
+        super.onDestroy()
+    }
+
+    private fun scheduleLocaleRefresh() {
+        pendingLocaleRefresh = true
+        views.root.post {
+            if (!pendingLocaleRefresh || isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@post
+            pendingLocaleRefresh = false
+            refreshLocalizedUi()
+            fadeLocaleSnapshot()
+        }
+    }
+
+    private fun refreshLocalizedUi() {
+        views.bottomNav?.refreshLocalizedLabels()
+        views.navigationRail?.menu?.let { menu ->
+            menu.findItem(R.id.tab_home)?.setTitle(DesignR.string.tab_home)
+            menu.findItem(R.id.tab_bookshelf)?.setTitle(DesignR.string.tab_bookshelf)
+            menu.findItem(R.id.tab_mine)?.setTitle(DesignR.string.tab_mine)
+        }
+
+        val manager = supportFragmentManager
+        val fragments = MainTab.entries.mapNotNull { tab ->
+            manager.findFragmentByTag(tab.route)?.takeUnless { it.isDetached }?.let { tab to it }
+        }
+        val scrollPositions = fragments.associate { (tab, fragment) ->
+            tab to ((fragment.view as? NestedScrollView)?.scrollY ?: 0)
+        }
+        if (fragments.isEmpty()) return
+        manager.beginTransaction().setReorderingAllowed(true).apply {
+            fragments.forEach { (_, fragment) -> detach(fragment) }
+        }.commitNow()
+        manager.beginTransaction().setReorderingAllowed(true).apply {
+            fragments.forEach { (tab, fragment) ->
+                attach(fragment)
+                if (tab == selectedTab) show(fragment) else hide(fragment)
+            }
+        }.commitNow()
+        fragments.forEach { (tab, fragment) ->
+            if (fragment is BookshelfFragment) {
+                fragment.onBookSelected = { bookId -> startActivity(BookDetailActivity.createIntent(this, bookId)) }
+            }
+            val y = scrollPositions[tab] ?: 0
+            (fragment.view as? NestedScrollView)?.let { scroll ->
+                if (y > 0) scroll.doOnPreDraw { scroll.scrollTo(0, y) }
+            }
+        }
+    }
+
+    private fun showLocaleSnapshot() {
+        clearLocaleSnapshot()
+        val root = views.root as? FrameLayout ?: return
+        if (root.width <= 0 || root.height <= 0) return
+        val bitmap = runCatching {
+            Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        }.getOrNull() ?: return
+        localeSnapshot = bitmap
+        localeOverlay = ImageView(this).apply {
+            setImageBitmap(bitmap)
+            scaleType = ImageView.ScaleType.FIT_XY
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            elevation = 32 * resources.displayMetrics.density
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }.also { root.addView(it) }
+    }
+
+    private fun fadeLocaleSnapshot() {
+        val overlay = localeOverlay ?: return
+        overlay.doOnPreDraw {
+            overlay.animate().alpha(0f).setDuration(180).withEndAction {
+                if (localeOverlay === overlay) clearLocaleSnapshot()
+            }.start()
+        }
+    }
+
+    private fun clearLocaleSnapshot() {
+        localeOverlay?.let { overlay ->
+            overlay.animate().cancel()
+            (overlay.parent as? ViewGroup)?.removeView(overlay)
+            overlay.setImageDrawable(null)
+        }
+        localeOverlay = null
+        localeSnapshot?.recycle()
+        localeSnapshot = null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -159,6 +326,8 @@ class MainActivity : AppCompatActivity() {
 
 private class MainViews(root: android.view.View) {
     val root: android.view.View = root
+    val fragmentContainer: android.view.View = root.findViewById(R.id.fragmentContainer)
+    val skinDecor: SkinDecorBackgroundView? = root.findViewById(R.id.skinDecorMain)
     val backdropHost: LiquidGlassBackdropHost? = root.findViewById(R.id.layoutAppRoot)
     val bottomNav: SpringBottomNavBar? = root.findViewById(R.id.bottomNav)
     val navigationRail: NavigationRailView? = root.findViewById(R.id.navigationRail)
