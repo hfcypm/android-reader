@@ -14,6 +14,8 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.widget.NestedScrollView
 import com.hfcypm.reader.core.ui.navigation.LanguageChangeHost
+import com.hfcypm.reader.core.ui.navigation.SkinChangeHost
+import com.hfcypm.reader.core.designsystem.theme.ReaderSkin
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
@@ -44,12 +46,13 @@ import javax.inject.Inject
 
 /** App shell owns navigation; feature modules remain unaware of each other. */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity(), LanguageChangeHost {
+class MainActivity : AppCompatActivity(), LanguageChangeHost, SkinChangeHost {
     private lateinit var views: MainViews
     private var selectedTab: MainTab = MainTab.HOME
     private var isSyncingNavigation = false
     private var handlingLanguageChange = false
     private var pendingLocaleRefresh = false
+    private var pendingSkinRefresh = false
     private var appliedLocaleTags = ""
     private var localeOverlay: ImageView? = null
     private var localeSnapshot: Bitmap? = null
@@ -61,6 +64,33 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost {
         ReaderAppearance.applySkin(this)
         enableEdgeToEdge()
         appliedLocaleTags = resources.configuration.locales.toLanguageTags()
+        installShell()
+
+        lifecycleScope.launch {
+            settingsRepository.settings.map { it.themeMode }.distinctUntilChanged().collect { mode ->
+                AppCompatDelegate.setDefaultNightMode(
+                    when (mode) {
+                        ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                        ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+                        ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                    },
+                )
+            }
+        }
+
+        selectedTab = savedInstanceState?.getString(KEY_TAB)
+            ?.let { saved -> MainTab.entries.firstOrNull { it.name == saved } }
+            ?: MainTab.HOME
+        showTab(selectedTab, animateNav = false)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (selectedTab != MainTab.HOME) showTab(MainTab.HOME) else finish()
+            }
+        })
+    }
+
+    private fun installShell() {
         views = MainViews(layoutInflater.inflate(R.layout.activity_main, null))
         setContentView(views.root)
         views.skinDecor?.skin = ReaderAppearance.skin(this)
@@ -78,30 +108,9 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost {
             }
             insets
         }
-
-        lifecycleScope.launch {
-            settingsRepository.settings.map { it.themeMode }.distinctUntilChanged().collect { mode ->
-                AppCompatDelegate.setDefaultNightMode(
-                    when (mode) {
-                        ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                        ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-                        ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-                    },
-                )
-            }
-        }
-
-        selectedTab = savedInstanceState?.getString(KEY_TAB)
-            ?.let { saved -> MainTab.entries.firstOrNull { it.name == saved } }
-            ?: MainTab.HOME
         setupNavigation()
-        showTab(selectedTab, animateNav = false)
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (selectedTab != MainTab.HOME) showTab(MainTab.HOME) else finish()
-            }
-        })
+        views.bottomNav?.selectTab(selectedTab, animate = false, dispatch = false)
+        syncNavigationRail(selectedTab)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -144,9 +153,17 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost {
         }
     }
 
+    override fun changeSkin(skin: ReaderSkin) {
+        if (ReaderAppearance.skin(this) == skin) return
+        showLocaleSnapshot()
+        ReaderAppearance.setSkin(this, skin)
+        pendingSkinRefresh = true
+        scheduleLocaleRefresh()
+    }
+
     override fun onPostResume() {
         super.onPostResume()
-        if (pendingLocaleRefresh) scheduleLocaleRefresh()
+        if (pendingLocaleRefresh || pendingSkinRefresh) scheduleLocaleRefresh()
     }
 
     override fun onDestroy() {
@@ -159,19 +176,14 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost {
         views.root.post {
             if (!pendingLocaleRefresh || isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@post
             pendingLocaleRefresh = false
-            refreshLocalizedUi()
+            val refreshSkin = pendingSkinRefresh
+            pendingSkinRefresh = false
+            refreshLocalizedUi(refreshSkin)
             fadeLocaleSnapshot()
         }
     }
 
-    private fun refreshLocalizedUi() {
-        views.bottomNav?.refreshLocalizedLabels()
-        views.navigationRail?.menu?.let { menu ->
-            menu.findItem(R.id.tab_home)?.setTitle(DesignR.string.tab_home)
-            menu.findItem(R.id.tab_bookshelf)?.setTitle(DesignR.string.tab_bookshelf)
-            menu.findItem(R.id.tab_mine)?.setTitle(DesignR.string.tab_mine)
-        }
-
+    private fun refreshLocalizedUi(refreshSkin: Boolean = false) {
         val manager = supportFragmentManager
         val fragments = MainTab.entries.mapNotNull { tab ->
             manager.findFragmentByTag(tab.route)?.takeUnless { it.isDetached }?.let { tab to it }
@@ -179,10 +191,24 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost {
         val scrollPositions = fragments.associate { (tab, fragment) ->
             tab to ((fragment.view as? NestedScrollView)?.scrollY ?: 0)
         }
-        if (fragments.isEmpty()) return
         manager.beginTransaction().setReorderingAllowed(true).apply {
             fragments.forEach { (_, fragment) -> detach(fragment) }
         }.commitNow()
+        if (refreshSkin) {
+            // Reset the base first: some skins override attributes others do not.
+            theme.applyStyle(DesignR.style.Theme_Reader, true)
+            ReaderAppearance.applySkin(this)
+            val overlay = localeOverlay
+            (overlay?.parent as? ViewGroup)?.removeView(overlay)
+            installShell()
+            if (overlay != null) (views.root as FrameLayout).addView(overlay)
+        }
+        views.bottomNav?.refreshLocalizedLabels()
+        views.navigationRail?.menu?.let { menu ->
+            menu.findItem(R.id.tab_home)?.setTitle(DesignR.string.tab_home)
+            menu.findItem(R.id.tab_bookshelf)?.setTitle(DesignR.string.tab_bookshelf)
+            menu.findItem(R.id.tab_mine)?.setTitle(DesignR.string.tab_mine)
+        }
         manager.beginTransaction().setReorderingAllowed(true).apply {
             fragments.forEach { (tab, fragment) ->
                 attach(fragment)
