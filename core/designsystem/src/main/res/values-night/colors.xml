@@ -24,4 +24,6 @@
     <color name="reader_glass_card">#222E3B50</color>
     <color name="reader_glass_card_border">#33FFFFFF</color>
     <color name="reader_button_fill">#A83D3B</color>
+    <color name="bookshelf_delete_danger">#FFB4A9</color>
+    <color name="bookshelf_delete_icon_background">#4B3136</color>
 </resources>

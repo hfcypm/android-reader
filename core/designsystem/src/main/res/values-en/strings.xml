@@ -196,4 +196,7 @@
     <string name="empty_go_home">Explore Home</string>
     <string name="empty_category">No books in this category yet. Try another one.</string>
     <string name="empty_show_all">Show all</string>
+    <string name="bookshelf_confirm_remove">Remove from shelf</string>
+    <string name="bookshelf_edit_hint">Tap a book’s remove button, or long-press and drag to reorder</string>
+    <string name="bookshelf_remove_named">Remove %1$s from shelf</string>
 </resources>

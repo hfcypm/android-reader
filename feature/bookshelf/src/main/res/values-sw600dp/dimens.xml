@@ -1,0 +1,5 @@
+<resources>
+    <!-- On larger screens the navigation rail does not cover the bottom edge. -->
+    <dimen name="bookshelf_bottom_clearance">16dp</dimen>
+    <bool name="bookshelf_add_system_bottom_inset">false</bool>
+</resources>

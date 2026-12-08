@@ -108,6 +108,7 @@ class BookshelfAdapter(
                 "${book.progress}%"
             }
             deleteButton.isVisible = editing
+            deleteButton.contentDescription = itemView.context.getString(DesignR.string.bookshelf_remove_named, book.title)
             deleteButton.setOnClickListener { onDelete(book) }
             itemView.setOnClickListener { onClick(book) }
         }

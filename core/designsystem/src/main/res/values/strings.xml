@@ -195,4 +195,7 @@
     <string name="empty_go_home">去首页找书</string>
     <string name="empty_category">这个分类还没有书，换个分类看看吧</string>
     <string name="empty_show_all">查看全部</string>
+    <string name="bookshelf_confirm_remove">移出书架</string>
+    <string name="bookshelf_edit_hint">点击书籍上的按钮移出书架，长按拖动可排序</string>
+    <string name="bookshelf_remove_named">将《%1$s》移出书架</string>
 </resources>

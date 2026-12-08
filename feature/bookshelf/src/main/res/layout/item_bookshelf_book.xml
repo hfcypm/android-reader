@@ -19,7 +19,7 @@
         <FrameLayout
             android:id="@+id/bookshelfCover"
             android:layout_width="match_parent"
-            android:layout_height="136dp"
+            android:layout_height="196dp"
             android:background="@drawable/bg_bookshelf_cover"
             android:clipToOutline="true">
 
@@ -47,7 +47,7 @@
                     android:lineSpacingExtra="3dp"
                     android:maxLines="3"
                     android:textColor="@color/white"
-                    android:textSize="14sp"
+                    android:textSize="17sp"
                     android:textStyle="bold"
                     tools:text="夜晚的潜水艇" />
 

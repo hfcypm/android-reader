@@ -92,7 +92,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="124dp"
+            android:paddingBottom="180dp"
             android:scrollbars="none"
             tools:listitem="@layout/item_bookshelf_book" />
 
@@ -150,31 +150,45 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <View
+            android:id="@+id/bookshelfSnackbarAnchor"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="@dimen/bookshelf_bottom_clearance"
+            android:importantForAccessibility="no" />
+
         <LinearLayout
             android:id="@+id/bookshelfDeleteZone"
             android:layout_width="match_parent"
-            android:layout_height="78dp"
+            android:layout_height="wrap_content"
+            android:minHeight="68dp"
             android:layout_gravity="bottom"
-            android:layout_marginHorizontal="2dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="@dimen/bookshelf_bottom_clearance"
             android:background="@drawable/bg_bookshelf_delete_zone"
             android:elevation="14dp"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
             android:visibility="gone">
 
             <ImageView
                 android:id="@+id/bookshelfDeleteIcon"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_bookshelf_delete_icon"
                 android:contentDescription="@null"
+                android:padding="11dp"
                 android:src="@drawable/ic_delete"
-                app:tint="#B84C3D" />
+                app:tint="@color/bookshelf_delete_danger" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="11dp"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
                 android:orientation="vertical">
 
                 <TextView
@@ -182,7 +196,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/bookshelf_drop_to_delete"
-                    android:textColor="#B84C3D"
+                    android:textColor="@color/bookshelf_delete_danger"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -192,8 +206,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/bookshelf_delete_subtitle"
-                    android:textColor="#9E6155"
-                    android:textSize="10sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
