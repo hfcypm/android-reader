@@ -1,0 +1,5 @@
+<resources>
+    <!-- 60dp floating navigation + 12dp margin + 12dp breathing room. -->
+    <dimen name="bookshelf_bottom_clearance">84dp</dimen>
+    <bool name="bookshelf_add_system_bottom_inset">true</bool>
+</resources>

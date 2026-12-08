@@ -50,7 +50,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         adapter = BookAdapter(::showBookDetail, viewModel::toggleFavorite)
         views.bookList.adapter = adapter
         views.bookList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        views.bookList.setHasFixedSize(true)
 
         views.emptyBooksAction.setOnClickListener {
             if (viewModel.uiState.value.selectedCategory != "全部") viewModel.selectCategory("全部")

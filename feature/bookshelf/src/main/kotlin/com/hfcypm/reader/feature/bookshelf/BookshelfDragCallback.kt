@@ -35,6 +35,7 @@ class BookshelfDragCallback(
         if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
             moved = false
             overDelete = false
+            itemRect.setEmpty()
             draggedBookId = adapter.bookAt(viewHolder.bindingAdapterPosition)?.id
             viewHolder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             viewHolder.itemView.animate().scaleX(1.045f).scaleY(1.045f).setDuration(160).start()

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="148dp"
-    android:layout_height="252dp"
+    android:layout_height="wrap_content"
     android:layout_marginEnd="16dp"
     android:orientation="vertical">
 
@@ -17,10 +17,15 @@
         <TextView
             android:id="@+id/coverTitle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="18dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="40dp"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="54dp"
+            android:ellipsize="end"
             android:fontFamily="sans"
             android:lineSpacingExtra="5dp"
+            android:maxLines="3"
             android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -31,7 +36,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:layout_margin="18dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="56dp"
+            android:layout_marginBottom="18dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/reader_white_70"
             android:textSize="11sp"
             tools:text="陈春成" />
@@ -56,19 +65,17 @@
             android:textStyle="bold"
             android:visibility="gone"
             tools:text="EPUB" />
+        <ImageButton
+            android:id="@+id/favorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_favorite_touch"
+            android:contentDescription="@string/favorite_add"
+            android:elevation="4dp"
+            android:padding="13dp"
+            android:src="@drawable/ic_heart" />
     </FrameLayout>
-
-    <ImageButton
-        android:id="@+id/favorite"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_gravity="end"
-        android:layout_marginTop="-17dp"
-        android:layout_marginEnd="4dp"
-        android:background="@drawable/bg_favorite_button"
-        android:contentDescription="@string/favorite_add"
-        android:padding="7dp"
-        android:src="@drawable/ic_heart" />
 
     <TextView
         android:id="@+id/bookTitle"
@@ -87,6 +94,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="11sp"
         tools:text="★ 8.9 · 小说" />
