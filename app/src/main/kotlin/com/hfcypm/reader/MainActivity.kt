@@ -47,10 +47,11 @@ class MainActivity : AppCompatActivity() {
         views.skinDecor?.skin = ReaderAppearance.skin(this)
         ViewCompat.setOnApplyWindowInsetsListener(views.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            if (views.bottomNav != null) {
+            val bottomNav = views.bottomNav
+            if (bottomNav != null) {
                 view.updatePadding(left = bars.left, right = bars.right)
                 views.fragmentContainer.updatePadding(top = bars.top)
-                views.bottomNav.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomNav.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                     bottomMargin = bars.bottom + (12 * resources.displayMetrics.density + 0.5f).toInt()
                 }
             } else {
