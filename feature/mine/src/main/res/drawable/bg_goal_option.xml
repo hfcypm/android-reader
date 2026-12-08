@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/readerSoftGreen" />
+            <stroke android:width="1.5dp" android:color="?attr/readerAccent" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/readerCard" />
+            <stroke android:width="1dp" android:color="?attr/readerCardBorder" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>

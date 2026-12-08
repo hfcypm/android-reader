@@ -29,6 +29,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MineFragment : Fragment(R.layout.fragment_mine) {
     private val viewModel: MineViewModel by viewModels()
+    private var goalSheet: com.google.android.material.bottomsheet.BottomSheetDialog? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -182,18 +183,20 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
     }
 
     private fun showGoalPicker() {
-        val options = intArrayOf(15, 30, 45, 60, 90)
-        val labels = options.map { getString(DesignR.string.minutes_format, it) }.toTypedArray()
-        val current = viewModel.uiState.value.settings.dailyGoalMinutes
-        AlertDialog.Builder(requireContext())
-            .setTitle(DesignR.string.daily_goal)
-            .setSingleChoiceItems(labels, options.indexOf(current)) { dialog, index ->
-                viewModel.setDailyGoal(options[index])
-                dialog.dismiss()
-                Snackbar.make(requireView(), DesignR.string.goal_set, Snackbar.LENGTH_SHORT).show()
-            }
-            .setNegativeButton(DesignR.string.cancel, null)
-            .show()
+        if (goalSheet?.isShowing == true) return
+        val dialog = DailyGoalSheet.create(requireContext(), viewModel.uiState.value.settings.dailyGoalMinutes) { minutes ->
+            viewModel.setDailyGoal(minutes)
+            view?.let { Snackbar.make(it, DesignR.string.goal_set, Snackbar.LENGTH_SHORT).show() }
+        }
+        goalSheet = dialog
+        dialog.setOnDismissListener { if (goalSheet === dialog) goalSheet = null }
+        dialog.show()
+    }
+
+    override fun onDestroyView() {
+        goalSheet?.dismiss()
+        goalSheet = null
+        super.onDestroyView()
     }
 
     private fun themeLabel(mode: ThemeMode) = when (mode) {
