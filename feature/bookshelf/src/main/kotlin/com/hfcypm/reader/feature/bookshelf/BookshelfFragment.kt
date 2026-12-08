@@ -42,6 +42,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         views = BookshelfViews(view)
         adapter = BookshelfAdapter(::openBook, ::confirmDelete)
         views.grid.layoutManager = GridLayoutManager(requireContext(), 3)
+        adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         views.grid.adapter = adapter
         views.grid.addItemDecoration(GridSpacingItemDecoration(3, 12.dp))
         views.grid.itemAnimator = androidx.recyclerview.widget.DefaultItemAnimator().apply {
@@ -57,6 +58,11 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
                 if (editing) setEditing(false)
             }
         })
+        if (editing) {
+            adapter.setEditing(true)
+            views.edit.setText(DesignR.string.bookshelf_done)
+            views.hint.setText(DesignR.string.bookshelf_delete)
+        }
         views.edit.setOnClickListener { setEditing(!editing) }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 

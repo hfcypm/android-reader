@@ -23,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.ThemeMode
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
+import com.hfcypm.reader.core.ui.navigation.LanguageChangeHost
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -86,7 +87,9 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
         views.segmentedLanguage.setSegments(tags.mapIndexed { i, tag ->
             SegmentedTabsView.Segment(tag, getString(languageLabels[i]))
         }, selected) { tag ->
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            val host = activity as? LanguageChangeHost
+            if (host != null) host.changeLanguage(tag)
+            else AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
         }
         val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
         views.segmentedTheme.setSegments(modes.map { SegmentedTabsView.Segment(it, getString(themeLabel(it))) },

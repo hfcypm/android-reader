@@ -81,6 +81,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onDestroyView() {
+        // Destroying a view for a locale refresh must not discard an in-flight import.
+        importDialog?.setOnDismissListener(null)
         importDialog?.dismiss()
         importDialog = null
         importDialogViews = null
