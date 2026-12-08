@@ -188,4 +188,6 @@
     <string name="skin_green_desc">Forest green</string>
     <string name="skin_ocean_desc">Ocean blue</string>
     <string name="skin_amber_desc">Warm amber</string>
+    <string name="continue_chapter">Last read: chapter %1$d</string>
+    <string name="continue_cover_description">View details for %1$s</string>
 </resources>

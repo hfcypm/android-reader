@@ -24,6 +24,7 @@ import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.ThemeMode
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
 import com.hfcypm.reader.core.ui.navigation.LanguageChangeHost
+import com.hfcypm.reader.core.ui.navigation.SkinChangeHost
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -158,8 +159,12 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
                         contentDescription = getString(labels.first) + ", " + getString(labels.second)
                         setOnClickListener {
                             if (!active) {
-                                ReaderAppearance.setSkin(ctx, skin)
-                                requireActivity().recreate()
+                                val host = activity as? SkinChangeHost
+                                if (host != null) host.changeSkin(skin)
+                                else {
+                                    ReaderAppearance.setSkin(ctx, skin)
+                                    requireActivity().recreate()
+                                }
                             }
                         }
                     }

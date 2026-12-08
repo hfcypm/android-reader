@@ -198,17 +198,15 @@
         <LinearLayout
             android:id="@+id/continueCard"
             android:layout_width="match_parent"
-            android:layout_height="156dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:background="@drawable/bg_feature_hero"
-            android:clickable="true"
-            android:focusable="true"
             android:orientation="horizontal"
             android:padding="20dp">
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -226,11 +224,11 @@
                     android:id="@+id/continueTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:ellipsize="end"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textColor="@color/white"
-                    android:textSize="19sp"
+                    android:textSize="20sp"
                     android:textStyle="bold"
                     tools:text="夜晚的潜水艇" />
 
@@ -238,10 +236,19 @@
                     android:id="@+id/continueAuthor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textColor="@color/reader_white_70"
-                    android:textSize="12sp"
-                    tools:text="陈春成" />
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/continueChapter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:textColor="@color/reader_white_70"
+                    android:textSize="11sp" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/continueProgressBar"
@@ -250,29 +257,52 @@
                     android:layout_marginTop="12dp"
                     app:indicatorColor="@color/white"
                     app:trackColor="@color/reader_white_40"
-                    app:trackCornerRadius="3dp"
-                    tools:progress="68" />
+                    app:trackCornerRadius="3dp" />
 
                 <TextView
                     android:id="@+id/continueProgress"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:textColor="@color/reader_white_70"
-                    android:textSize="11sp"
-                    tools:text="已读 68%" />
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/continueReadAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_continue_label"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="110dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/continue_reading"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <ImageView
+            <FrameLayout
+                android:id="@+id/continueCover"
                 android:layout_width="76dp"
-                android:layout_height="108dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_continue_book"
+                android:layout_height="110dp"
+                android:layout_marginStart="16dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_book_cover"
                 android:contentDescription="@null"
-                android:padding="22dp"
-                app:srcCompat="@drawable/ic_book"
-                app:tint="?attr/readerAccent" />
+                android:padding="10dp">
+                <TextView
+                    android:id="@+id/continueCoverTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="3"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
         </LinearLayout>
 
         <HorizontalScrollView

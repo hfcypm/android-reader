@@ -561,8 +561,12 @@ class ReaderActivity : AppCompatActivity() {
             pendingStartPosition = StartPosition.FIRST
             viewModel.selectChapter(chapter.index)
             dialog.dismiss()
-        }.also { it.submitList(state.chapters) }
-        recycler.scrollToPosition(state.currentChapterIndex)
+        }.also { adapter ->
+            adapter.submitList(state.chapters) {
+                val position = state.chapters.indexOfFirst { it.index == state.currentChapterIndex }
+                if (position >= 0) recycler.scrollToPosition(position)
+            }
+        }
         sheet.findViewById<android.widget.ImageButton>(R.id.chapterSheetClose).setOnClickListener { dialog.dismiss() }
         dialog.setContentView(sheet)
         dialog.show()

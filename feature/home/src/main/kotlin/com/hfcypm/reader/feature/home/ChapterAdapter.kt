@@ -34,7 +34,10 @@ class ChapterAdapter(
             com.hfcypm.reader.core.designsystem.R.string.book_words,
             formatPlainCount(BookTextUtilsCounter.count(chapter.content)),
         )
-        holder.current.isVisible = chapter.index == currentIndex
+        val isCurrent = chapter.index == currentIndex
+        holder.current.isVisible = isCurrent
+        holder.itemView.isSelected = isCurrent
+        holder.title.setTypeface(null, if (isCurrent) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         holder.itemView.setOnClickListener { onClick(chapter) }
     }
 

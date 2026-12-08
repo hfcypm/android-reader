@@ -187,4 +187,6 @@
     <string name="skin_green_desc">森林绿</string>
     <string name="skin_ocean_desc">宁静海蓝</string>
     <string name="skin_amber_desc">温暖棕色</string>
+    <string name="continue_chapter">上次读到第 %1$d 章</string>
+    <string name="continue_cover_description">查看《%1$s》详情</string>
 </resources>
