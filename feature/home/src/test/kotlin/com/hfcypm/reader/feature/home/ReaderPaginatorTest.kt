@@ -50,4 +50,19 @@ class ReaderPaginatorTest {
         assertEquals(1, pages.size)
         assertTrue(pages.single().body.isNotBlank())
     }
+    @Test
+    fun `wide screens keep a centered readable text column`() {
+        val density = context.resources.displayMetrics.density
+        val style = ReaderPageStyle(context.resources, (1200 * density).toInt(), (1000 * density).toInt(), 18, ReaderPageTheme.PAPER)
+        assertTrue(kotlin.math.abs((640 * density).toInt() - style.bodyWidth) <= 1)
+        assertTrue(style.horizontalPadding > 32 * density)
+    }
+
+    @Test
+    fun `phone retains comfortable side margins`() {
+        val density = context.resources.displayMetrics.density
+        val style = ReaderPageStyle(context.resources, (360 * density).toInt(), (800 * density).toInt(), 18, ReaderPageTheme.PAPER)
+        assertEquals(32 * density, style.horizontalPadding, 0.01f)
+    }
+
 }

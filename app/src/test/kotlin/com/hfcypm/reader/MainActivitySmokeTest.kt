@@ -142,4 +142,20 @@ class MainActivitySmokeTest {
         }
     }
 
+    @Test
+    fun `bookshelf empty action returns to home tab`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val nav = activity.findViewById<SpringBottomNavBar>(R.id.bottomNav)
+                nav.selectTab(MainTab.BOOKSHELF, animate = false, dispatch = true)
+                val shelf = activity.supportFragmentManager.findFragmentByTag(MainTab.BOOKSHELF.route)!!
+                shelf.requireView().findViewById<android.view.View>(
+                    com.hfcypm.reader.feature.bookshelf.R.id.bookshelfEmptyAction,
+                ).performClick()
+                assertEquals(MainTab.HOME, nav.selectedKey)
+                assertTrue(activity.supportFragmentManager.findFragmentByTag(MainTab.HOME.route)!!.isVisible)
+            }
+        }
+    }
+
 }

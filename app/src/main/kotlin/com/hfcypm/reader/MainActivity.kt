@@ -218,6 +218,7 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost, SkinChangeHost {
         fragments.forEach { (tab, fragment) ->
             if (fragment is BookshelfFragment) {
                 fragment.onBookSelected = { bookId -> startActivity(BookDetailActivity.createIntent(this, bookId)) }
+                fragment.onExploreHome = { showTab(MainTab.HOME) }
             }
             val y = scrollPositions[tab] ?: 0
             (fragment.view as? NestedScrollView)?.let { scroll ->
@@ -300,6 +301,7 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost, SkinChangeHost {
         val fm = supportFragmentManager
         val target = fm.findFragmentByTag(tab.route)
         if (target is BookshelfFragment) {
+            target.onExploreHome = { showTab(MainTab.HOME) }
             target.onBookSelected = { bookId ->
                 startActivity(BookDetailActivity.createIntent(this, bookId))
             }
@@ -321,6 +323,7 @@ class MainActivity : AppCompatActivity(), LanguageChangeHost, SkinChangeHost {
     private fun createTabFragment(tab: MainTab) = when (tab) {
         MainTab.HOME -> HomeFragment()
         MainTab.BOOKSHELF -> BookshelfFragment().apply {
+            onExploreHome = { showTab(MainTab.HOME) }
             onBookSelected = { bookId ->
                 startActivity(BookDetailActivity.createIntent(this@MainActivity, bookId))
             }

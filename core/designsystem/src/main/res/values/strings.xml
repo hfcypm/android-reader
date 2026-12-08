@@ -20,7 +20,7 @@
     <string name="nickname_hint">昵称</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
-    <string name="stat_reading">阅读分钟</string>
+    <string name="stat_reading">预估阅读分钟</string>
     <string name="stat_finished">读完</string>
     <string name="stat_favorites">收藏</string>
     <string name="reading_preferences">阅读偏好</string>
@@ -189,4 +189,10 @@
     <string name="skin_amber_desc">温暖棕色</string>
     <string name="continue_chapter">上次读到第 %1$d 章</string>
     <string name="continue_cover_description">查看《%1$s》详情</string>
+    <string name="mine_reading_overview">阅读概览</string>
+    <string name="mine_reading_habits">阅读习惯</string>
+    <string name="mine_about">关于</string>
+    <string name="empty_go_home">去首页找书</string>
+    <string name="empty_category">这个分类还没有书，换个分类看看吧</string>
+    <string name="empty_show_all">查看全部</string>
 </resources>

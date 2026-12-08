@@ -35,7 +35,7 @@ class ReaderPageStyle(
     private val density = resources.displayMetrics.density
     val densityValue: Float = density
     private val scaledDensity = resources.displayMetrics.scaledDensity
-    val horizontalPadding = 32 * density
+    val horizontalPadding = maxOf(32 * density, (width - 640 * density) / 2f)
     val topPadding = 88 * density
     val bottomPadding = 128 * density
     val bodyWidth = (width - horizontalPadding * 2).roundToInt().coerceAtLeast(1)

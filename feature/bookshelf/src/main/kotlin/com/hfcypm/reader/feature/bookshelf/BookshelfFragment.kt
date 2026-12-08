@@ -19,6 +19,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.hfcypm.reader.core.designsystem.R as DesignR
 import com.hfcypm.reader.core.model.Book
 import com.hfcypm.reader.core.ui.ext.launchAndRepeatOnStarted
+import com.hfcypm.reader.core.ui.ext.showEmptyState
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -32,6 +33,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
     private var deleteZoneActive = false
 
     var onBookSelected: ((String) -> Unit)? = null
+    var onExploreHome: (() -> Unit)? = null
 
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = setEditing(false)
@@ -64,6 +66,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
             views.hint.setText(DesignR.string.bookshelf_delete)
         }
         views.edit.setOnClickListener { setEditing(!editing) }
+        views.emptyAction.setOnClickListener { onExploreHome?.invoke() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
         launchAndRepeatOnStarted {
@@ -76,6 +79,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
 
     override fun onDestroyView() {
         onBookSelected = null
+        onExploreHome = null
         super.onDestroyView()
     }
 
@@ -153,7 +157,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         val reading = state.books.count { it.progress in 1..99 }
         val finished = state.books.count { it.isFinished }
         views.subtitle.text = getString(DesignR.string.bookshelf_summary, state.books.size, reading, finished)
-        views.empty.isVisible = state.books.isEmpty() && !state.isLoading
+        views.empty.showEmptyState(state.books.isEmpty() && !state.isLoading)
         views.grid.isVisible = state.books.isNotEmpty()
         views.edit.isVisible = state.books.isNotEmpty()
         views.hint.isVisible = editing && state.books.isNotEmpty()
@@ -199,6 +203,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         val hint: TextView = root.findViewById(R.id.bookshelfHint)
         val grid: RecyclerView = root.findViewById(R.id.bookshelfGrid)
         val empty: View = root.findViewById(R.id.bookshelfEmpty)
+        val emptyAction: View = root.findViewById(R.id.bookshelfEmptyAction)
         val deleteZone: LinearLayout = root.findViewById(R.id.bookshelfDeleteZone)
         val deleteIcon: ImageView = root.findViewById(R.id.bookshelfDeleteIcon)
         val deleteText: TextView = root.findViewById(R.id.bookshelfDeleteText)

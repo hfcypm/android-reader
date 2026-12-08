@@ -99,19 +99,20 @@
         <LinearLayout
             android:id="@+id/bookshelfEmpty"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:background="@drawable/bg_reader_card"
             android:gravity="center"
             android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="28dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="68dp"
-                android:layout_height="68dp"
-                android:background="@drawable/bg_bookshelf_edit_button"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
                 android:contentDescription="@null"
-                android:padding="17dp"
-                android:src="@drawable/ic_bookshelf"
+                android:src="@drawable/ic_empty_reading"
                 app:tint="?attr/readerAccent" />
 
             <TextView
@@ -131,6 +132,22 @@
                 android:text="@string/bookshelf_empty_hint"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/bookshelfEmptyAction"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_reader_primary_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="132dp"
+                android:paddingHorizontal="20dp"
+                android:text="@string/empty_go_home"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
