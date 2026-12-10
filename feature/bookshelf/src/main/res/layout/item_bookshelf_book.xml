@@ -29,23 +29,24 @@
                 android:background="#55FFFFFF" />
 
             <LinearLayout
+                android:id="@+id/bookshelfCoverContent"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingStart="15dp"
-                android:paddingTop="16dp"
-                android:paddingEnd="11dp"
-                android:paddingBottom="16dp">
+                android:paddingTop="64dp"
+                android:paddingEnd="15dp"
+                android:paddingBottom="34dp">
 
                 <TextView
                     android:id="@+id/bookshelfCoverTitle"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:fontFamily="sans"
                     android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:maxLines="2"
                     android:textColor="@color/white"
                     android:textSize="17sp"
                     android:textStyle="bold"
@@ -124,6 +125,19 @@
             android:textSize="10sp"
             tools:text="陈春成" />
 
+        <TextView
+            android:id="@+id/bookshelfChapter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="3dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minLines="1"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="10sp"
+            tools:text="第 3 / 12 章" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -151,7 +165,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:textColor="?attr/readerAccent"
-                android:textSize="9sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 tools:text="68%" />
         </LinearLayout>

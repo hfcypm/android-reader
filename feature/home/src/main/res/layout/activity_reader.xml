@@ -330,8 +330,12 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <View
+                <TextView
                     android:id="@+id/readerThemePaper"
+                    android:gravity="center"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:textColor="#3F5D49"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="@string/reader_paper"
@@ -355,8 +359,12 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <View
+                <TextView
                     android:id="@+id/readerThemeGreen"
+                    android:gravity="center"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:textColor="#3F5D49"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="@string/reader_green"
@@ -380,8 +388,12 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <View
+                <TextView
                     android:id="@+id/readerThemeNight"
+                    android:gravity="center"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="@string/reader_night"

@@ -196,6 +196,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         val reading = state.books.count { it.progress in 1..99 }
         val finished = state.books.count { it.isFinished }
         views.subtitle.text = getString(DesignR.string.bookshelf_summary, state.books.size, reading, finished)
+        views.loading.isVisible = state.isLoading
         views.empty.showEmptyState(state.books.isEmpty() && !state.isLoading)
         views.grid.isVisible = state.books.isNotEmpty()
         views.edit.isVisible = state.books.isNotEmpty()
@@ -240,6 +241,7 @@ class BookshelfFragment : Fragment(R.layout.fragment_bookshelf), BookshelfDragLi
         val edit: TextView = root.findViewById(R.id.bookshelfEdit)
         val hint: TextView = root.findViewById(R.id.bookshelfHint)
         val grid: RecyclerView = root.findViewById(R.id.bookshelfGrid)
+        val loading: View = root.findViewById(R.id.bookshelfLoading)
         val empty: View = root.findViewById(R.id.bookshelfEmpty)
         val emptyAction: View = root.findViewById(R.id.bookshelfEmptyAction)
         val snackbarAnchor: View = root.findViewById(R.id.bookshelfSnackbarAnchor)

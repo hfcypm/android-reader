@@ -150,7 +150,7 @@
                 <TextView
                     android:id="@+id/continueReadAction"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_continue_label"
                     android:clickable="true"
@@ -375,6 +375,15 @@
                 android:paddingBottom="12dp"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+            <ProgressBar
+                android:id="@+id/booksLoading"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:layout_margin="24dp"
+                android:contentDescription="@string/loading_books"
+                android:indeterminateTint="?attr/readerAccent" />
+
             <LinearLayout
                 android:id="@+id/emptyBooks"
                 android:layout_width="match_parent"
@@ -396,6 +405,7 @@
 
                 <TextView
                     android:id="@+id/emptyBooksText"
+                    android:accessibilityLiveRegion="polite"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

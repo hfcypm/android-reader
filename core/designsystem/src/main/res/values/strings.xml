@@ -198,4 +198,12 @@
     <string name="bookshelf_confirm_remove">移出书架</string>
     <string name="bookshelf_edit_hint">点击书籍上的按钮移出书架，长按拖动可排序</string>
     <string name="bookshelf_remove_named">将《%1$s》移出书架</string>
+    <string name="favorite_state_on">已收藏</string>
+    <string name="favorite_state_off">未收藏</string>
+    <string name="reader_choice_selected">已选择</string>
+    <string name="reader_choice_unselected">未选择</string>
+    <string name="bookshelf_chapter_progress">第 %1$d / %2$d 章</string>
+    <string name="bookshelf_not_started">尚未开始</string>
+    <string name="loading_books">正在加载书籍</string>
+    <string name="bookshelf_chapter_unknown">章节信息不可用</string>
 </resources>

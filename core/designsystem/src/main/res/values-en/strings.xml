@@ -199,4 +199,12 @@
     <string name="bookshelf_confirm_remove">Remove from shelf</string>
     <string name="bookshelf_edit_hint">Tap a book’s remove button, or long-press and drag to reorder</string>
     <string name="bookshelf_remove_named">Remove %1$s from shelf</string>
+    <string name="favorite_state_on">Favorited</string>
+    <string name="favorite_state_off">Not favorited</string>
+    <string name="reader_choice_selected">Selected</string>
+    <string name="reader_choice_unselected">Not selected</string>
+    <string name="bookshelf_chapter_progress">Chapter %1$d / %2$d</string>
+    <string name="bookshelf_not_started">Not started</string>
+    <string name="loading_books">Loading books</string>
+    <string name="bookshelf_chapter_unknown">Chapter information unavailable</string>
 </resources>

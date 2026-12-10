@@ -36,6 +36,7 @@ class BookDetailActivity : AppCompatActivity() {
     private lateinit var views: DetailViews
     private var summaryExpanded = false
     private var chapterDialog: BottomSheetDialog? = null
+    private var lastFavorite: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,11 +108,10 @@ class BookDetailActivity : AppCompatActivity() {
         views.progress.text = getString(DesignR.string.reader_progress, book.progress)
         renderSummary(book)
         views.localHint.isVisible = book.isLocal
-        views.favorite.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
-        views.favoriteTop.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
-        views.favorite.contentDescription = getString(
-            if (book.isFavorite) DesignR.string.favorite_remove else DesignR.string.favorite_add,
-        )
+        val favoriteChanged = lastFavorite != null && lastFavorite != book.isFavorite
+        bindFavorite(views.favorite, book.isFavorite, favoriteChanged)
+        bindFavorite(views.favoriteTop, book.isFavorite, favoriteChanged)
+        lastFavorite = book.isFavorite
         views.shelfAction.setText(
             if (book.isInBookshelf) DesignR.string.book_in_shelf else DesignR.string.book_add_to_shelf,
         )

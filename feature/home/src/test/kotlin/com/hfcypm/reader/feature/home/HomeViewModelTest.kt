@@ -75,6 +75,11 @@ class HomeViewModelTest {
         val repository = FakeLibraryRepository()
         val viewModel = createViewModel(repository)
         assertNull(viewModel.uiState.value.continueBook)
+        assertTrue(viewModel.uiState.value.isLoading)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(false, viewModel.uiState.value.isLoading)
+        assertTrue(viewModel.uiState.value.books.isEmpty())
     }
 
     @Test

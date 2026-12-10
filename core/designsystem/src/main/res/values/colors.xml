@@ -39,4 +39,5 @@
     <color name="reader_button_fill">#BD3433</color>
     <color name="bookshelf_delete_danger">#A63F34</color>
     <color name="bookshelf_delete_icon_background">#F9E8E5</color>
+    <color name="reader_favorite_active">#B83D4C</color>
 </resources>

@@ -81,7 +81,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 val filteredEmpty = state.selectedCategory != "全部"
                 views.emptyBooksText.setText(if (filteredEmpty) DesignR.string.empty_category else DesignR.string.shelf_empty)
                 views.emptyBooksAction.setText(if (filteredEmpty) DesignR.string.empty_show_all else DesignR.string.import_choose_file)
-                views.emptyBooks.showEmptyState(state.books.isEmpty())
+                views.emptyBooks.showEmptyState(!state.isLoading && state.books.isEmpty())
+                views.booksLoading.isVisible = state.isLoading
                 views.bookList.isVisible = state.books.isNotEmpty()
             }
         }
@@ -333,6 +334,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val importProgressBar: LinearProgressIndicator = root.findViewById(R.id.importProgressBar)
         val importProgressText: TextView = root.findViewById(R.id.importProgressText)
         val bookCount: TextView = root.findViewById(R.id.bookCount)
+        val booksLoading: View = root.findViewById(R.id.booksLoading)
         val emptyBooks: View = root.findViewById(R.id.emptyBooks)
         val emptyBooksText: TextView = root.findViewById(R.id.emptyBooksText)
         val emptyBooksAction: TextView = root.findViewById(R.id.emptyBooksAction)
@@ -363,6 +365,8 @@ class BookAdapter(
 ) : androidx.recyclerview.widget.ListAdapter<Book, BookAdapter.BookViewHolder>(Diff) {
     class BookViewHolder(root: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(root) {
         val favorite: ImageButton = root.findViewById(R.id.favorite)
+        var boundBookId: String? = null
+        var boundFavorite: Boolean = false
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = BookViewHolder(
@@ -384,10 +388,10 @@ class BookAdapter(
             } else {
                 "★ ${book.rating}  ·  ${categoryLabel(itemView.context, book.category)}"
             }
-            favorite.setImageResource(if (book.isFavorite) R.drawable.ic_heart_filled else DesignR.drawable.ic_heart)
-            favorite.contentDescription = itemView.context.getString(
-                if (book.isFavorite) DesignR.string.favorite_remove else DesignR.string.favorite_add,
-            )
+            val changed = boundBookId == book.id && boundFavorite != book.isFavorite
+            bindFavorite(favorite, book.isFavorite, animateChange = changed)
+            boundBookId = book.id
+            boundFavorite = book.isFavorite
             itemView.setOnClickListener { onClick(book) }
             favorite.setOnClickListener { onFavorite(book) }
         }

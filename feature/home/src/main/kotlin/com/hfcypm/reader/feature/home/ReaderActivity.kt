@@ -206,9 +206,7 @@ class ReaderActivity : AppCompatActivity() {
     }
 
     private fun renderReader(state: ReaderUiState) {
-        views.themePaper.isSelected = state.pageTheme == ReaderPageTheme.PAPER
-        views.themeGreen.isSelected = state.pageTheme == ReaderPageTheme.GREEN
-        views.themeNight.isSelected = state.pageTheme == ReaderPageTheme.NIGHT
+        bindReaderThemeChoices(views.themeChoices, state.pageTheme)
         if (state.pageTheme != renderedTheme) {
             applyPageTheme(state.pageTheme)
             renderedTheme = state.pageTheme
@@ -223,9 +221,6 @@ class ReaderActivity : AppCompatActivity() {
             renderedFontSize = state.fontSize
             if (state.pageMode != ReaderPageMode.SCROLL) pendingStartPosition = StartPosition.PRESERVE
         }
-        views.themePaper.alpha = if (state.pageTheme == ReaderPageTheme.PAPER) 1f else 0.45f
-        views.themeGreen.alpha = if (state.pageTheme == ReaderPageTheme.GREEN) 1f else 0.45f
-        views.themeNight.alpha = if (state.pageTheme == ReaderPageTheme.NIGHT) 1f else 0.45f
 
         if (state.pageMode != renderedPageMode) {
             renderedPageMode = state.pageMode
@@ -412,6 +407,9 @@ class ReaderActivity : AppCompatActivity() {
         views.pageModeButtons.forEach { (buttonMode, button) ->
             val selected = buttonMode == mode
             button.isSelected = selected
+            ViewCompat.setStateDescription(button, getString(
+                if (selected) DesignR.string.reader_choice_selected else DesignR.string.reader_choice_unselected,
+            ))
             button.setTextColor(if (selected) accent else muted)
             button.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
             button.alpha = if (selected) 1f else 0.78f
@@ -675,9 +673,9 @@ class ReaderActivity : AppCompatActivity() {
         val fontSmaller: TextView = root.findViewById(R.id.readerFontSmaller)
         val fontLarger: TextView = root.findViewById(R.id.readerFontLarger)
         val fontSize: TextView = root.findViewById(R.id.readerFontSize)
-        val themePaper: android.view.View = root.findViewById(R.id.readerThemePaper)
-        val themeGreen: android.view.View = root.findViewById(R.id.readerThemeGreen)
-        val themeNight: android.view.View = root.findViewById(R.id.readerThemeNight)
+        val themePaper: TextView = root.findViewById(R.id.readerThemePaper)
+        val themeGreen: TextView = root.findViewById(R.id.readerThemeGreen)
+        val themeNight: TextView = root.findViewById(R.id.readerThemeNight)
         val modeSimulation: TextView = root.findViewById(R.id.readerModeSimulation)
         val modeCover: TextView = root.findViewById(R.id.readerModeCover)
         val modeSlide: TextView = root.findViewById(R.id.readerModeSlide)
@@ -688,6 +686,11 @@ class ReaderActivity : AppCompatActivity() {
         val loadingText: TextView = root.findViewById(R.id.readerLoadingText)
 
         val fontSizeSlider: Slider = root.findViewById(R.id.readerFontSizeSlider)
+        val themeChoices: Map<ReaderPageTheme, TextView> = mapOf(
+            ReaderPageTheme.PAPER to themePaper,
+            ReaderPageTheme.GREEN to themeGreen,
+            ReaderPageTheme.NIGHT to themeNight,
+        )
         val pageModeButtons: Map<ReaderPageMode, TextView> = mapOf(
             ReaderPageMode.SIMULATION to modeSimulation,
             ReaderPageMode.COVER to modeCover,

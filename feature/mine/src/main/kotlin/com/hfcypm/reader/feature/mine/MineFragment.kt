@@ -155,8 +155,7 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
                         }
                         isClickable = true
                         isFocusable = true
-                        isSelected = active
-                        contentDescription = getString(labels.first) + ", " + getString(labels.second)
+                        bindSkinCardAccessibility(this, getString(labels.first), getString(labels.second), active)
                         setOnClickListener {
                             if (!active) {
                                 val host = activity as? SkinChangeHost
@@ -171,13 +170,15 @@ class MineFragment : Fragment(R.layout.fragment_mine) {
                     card.addView(SkinMiniSwatchView(ctx, skin, palette), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(78)))
                     val title = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(6), dp(4), 0) }
                     title.addView(TextView(ctx).apply {
-                        text = getString(labels.first); textSize = 13f; maxLines = 1
+                        text = getString(labels.first); textSize = 13f; maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
                         paint.isFakeBoldText = active; setTextColor(if (active) primary else secondary)
                     }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                     if (active) title.addView(TextView(ctx).apply { text = "✓"; textSize = 12f; setTextColor(accent); paint.isFakeBoldText = true })
                     card.addView(title)
                     card.addView(TextView(ctx).apply {
-                        text = getString(labels.second); textSize = 11f; maxLines = 1; setTextColor(secondary)
+                        text = getString(labels.second); textSize = 11f; maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END; setTextColor(secondary)
                         setPadding(dp(4), dp(1), dp(4), dp(2))
                     })
                     row.addView(card)
